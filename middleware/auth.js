@@ -1,6 +1,13 @@
 const jwt = require('jsonwebtoken');
 const supabase = require('../utils/supabase');
 
+// A missing JWT_SECRET must never silently fall back to a guessable value —
+// that would let anyone forge a valid token for any user, including admins.
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is not set. Refusing to start without it.');
+}
+const JWT_SECRET = process.env.JWT_SECRET;
+
 /**
  * JWT Authentication Middleware
  * Validates the authorization token and attaches the user object to req.user.
@@ -20,7 +27,7 @@ async function auth(req, res, next) {
     // Verify token
     let decoded;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret');
+      decoded = jwt.verify(token, JWT_SECRET);
     } catch (jwtErr) {
       return res.status(401).json({ error: 'Access denied. Invalid or expired token.' });
     }

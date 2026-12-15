@@ -24,8 +24,13 @@ router.post('/register',
   ]),
   async (req, res) => {
     try {
-      const { fname, lname, email, phone, password, role,
+      const { fname, lname, email, phone, password,
               bar_reg_no, state_bar, specialisation, experience_years } = req.body;
+
+      // Role is never trusted from the client beyond these two public options.
+      // Admin accounts are created out-of-band (DB console / seed script), never via this endpoint.
+      const requestedRole = req.body.role;
+      const role = requestedRole === 'lawyer' ? 'lawyer' : 'citizen';
 
       if (!fname || !email || !phone || !password) {
         return res.status(400).json({ error: 'Name, email, phone and password are required' });
@@ -62,7 +67,7 @@ router.post('/register',
       // Create user
       const { data: user, error: userErr } = await supabase
         .from('users')
-        .insert({ fname, lname, email, phone, password_hash, role: role || 'citizen' })
+        .insert({ fname, lname, email, phone, password_hash, role })
         .select()
         .single();
 

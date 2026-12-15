@@ -68,7 +68,10 @@ router.post('/verify', auth, async (req, res) => {
       .update(razorpay_order_id + '|' + razorpay_payment_id)
       .digest('hex');
 
-    if (expectedSignature !== razorpay_signature) {
+    const sigBuf = Buffer.from(razorpay_signature || '', 'hex');
+    const expBuf = Buffer.from(expectedSignature, 'hex');
+    const signatureValid = sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);
+    if (!signatureValid) {
       return res.status(400).json({ error: 'Payment verification failed. Signature mismatch.' });
     }
 

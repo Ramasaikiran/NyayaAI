@@ -25,11 +25,14 @@
   --blue:#1565c0;
   --blue2:rgba(21,101,192,0.06);
   --text:#111111;
-  --muted:#71717a;
+  --muted:#5c5c63;
   --muted2:#3f3f46;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;font-size:16px}
+.skip-link{position:absolute;left:-999px;top:0;background:var(--text);color:#fff;padding:.75rem 1.25rem;z-index:9999;border-radius:0 0 8px 0}
+.skip-link:focus{left:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;line-height:1.6;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font-family:'Manrope',sans-serif;cursor:pointer}
@@ -924,8 +927,10 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 </head>
 <body>
 
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
 <!-- NAV -->
-<nav id="nav">
+<nav id="nav" role="navigation" aria-label="Main">
   <div class="nav-logo" onclick="showPage('landing')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:20px;height:20px;color:var(--gold);display:inline-block;vertical-align:middle;margin-right:6px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-7.5 0M12 3a3.75 3.75 0 1 0 7.5 0M4.5 19.5h15" /></svg><em>Nyaya</em> AI</div>
   <div class="nav-links" id="nav-links">
     <a href="#features" onclick="navTo(event,'#features')">Features</a>
@@ -943,10 +948,11 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
     <button class="nav-btn" onclick="showPage('dashboard')" style="padding:.4rem .875rem;font-size:.78rem">Dashboard</button>
     <button class="nav-btn" style="padding:.4rem .875rem;font-size:.78rem" onclick="logout()">Log out</button>
   </div>
-  <div id="nav-hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+  <button id="nav-hamburger" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu" type="button"><span></span><span></span><span></span></button>
 </nav>
 
 <!-- ══════════ LANDING PAGE ══════════ -->
+<div id="main-content" role="main">
 <div id="page-landing" class="page active">
 
   <div class="hero">
@@ -1207,17 +1213,20 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 </div>
 
 <!-- ══════════ AUTH MODAL ══════════ -->
+</div><!-- /#main-content -->
+
 <div class="modal-overlay" id="auth-modal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeAuth()">x</button>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <button class="modal-close" onclick="closeAuth()" aria-label="Close dialog" type="button">x</button>
+    <h2 id="auth-modal-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Log in or sign up</h2>
     <div class="modal-logo"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:20px;height:20px;color:var(--gold);display:inline-block;vertical-align:middle;margin-right:6px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-7.5 0M12 3a3.75 3.75 0 1 0 7.5 0M4.5 19.5h15" /></svg><em>Nyaya</em> AI</div>
     <div class="modal-tabs">
       <button class="modal-tab active" id="tab-login" onclick="switchTab('login')">Log in</button>
       <button class="modal-tab" id="tab-signup" onclick="switchTab('signup')">Sign up</button>
     </div>
     <div id="auth-login" class="modal-form">
-      <div><label class="modal-label">Email</label><input class="modal-input" id="login-email" type="email" placeholder="you@example.com"></div>
-      <div><label class="modal-label">Password</label><input class="modal-input" id="login-password" type="password" placeholder="••••••••"></div>
+      <div><label class="modal-label" for="login-email">Email</label><input class="modal-input" id="login-email" type="email" placeholder="you@example.com"></div>
+      <div><label class="modal-label" for="login-password">Password</label><div style="position:relative"><input class="modal-input" id="login-password" type="password" placeholder="••••••••" style="padding-right:3rem"><button type="button" onclick="togglePwd('login-password',this)" aria-label="Show password" style="position:absolute;right:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;font-size:.72rem;color:var(--muted2);cursor:pointer">Show</button></div></div>
       <button class="modal-submit" onclick="doLogin()">Log in →</button>
       <div class="modal-divider">or</div>
       <p style="font-size:.78rem;color:var(--muted);text-align:center">Don't have an account? <a href="#" onclick="switchTab('signup')" style="color:var(--gold)">Sign up free</a></p>
@@ -1225,30 +1234,30 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
     <div id="auth-signup" class="modal-form" style="display:none">
       <!-- ROLE SELECTOR -->
       <div style="margin-bottom:.25rem">
-        <label class="modal-label">I am registering as *</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.35rem">
-          <div id="role-citizen" class="role-card sel" onclick="selectRole('citizen')" style="border:1.5px solid var(--gold);background:var(--gold3);border-radius:9px;padding:.75rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:20px;height:20px;color:var(--gold);margin:0 auto .25rem;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+        <span class="modal-label" id="role-group-label">I am registering as *</span>
+        <div role="radiogroup" aria-labelledby="role-group-label" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.35rem">
+          <div id="role-citizen" class="role-card sel" role="radio" aria-checked="true" tabindex="0" onclick="selectRole('citizen')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole('citizen');}" style="border:1.5px solid var(--gold);background:var(--gold3);border-radius:9px;padding:.75rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true" style="width:20px;height:20px;color:var(--gold);margin:0 auto .25rem;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
             <div style="font-size:.82rem;font-weight:600">Citizen</div>
             <div style="font-size:.7rem;color:var(--muted2);margin-top:.15rem">File petitions</div>
           </div>
-          <div id="role-lawyer" class="role-card" onclick="selectRole('lawyer')" style="border:1px solid var(--border2);border-radius:9px;padding:.75rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:20px;height:20px;color:var(--gold);margin:0 auto .25rem;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-7.5 0M12 3a3.75 3.75 0 1 0 7.5 0M4.5 19.5h15" /></svg>
+          <div id="role-lawyer" class="role-card" role="radio" aria-checked="false" tabindex="0" onclick="selectRole('lawyer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole('lawyer');}" style="border:1px solid var(--border2);border-radius:9px;padding:.75rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true" style="width:20px;height:20px;color:var(--gold);margin:0 auto .25rem;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-7.5 0M12 3a3.75 3.75 0 1 0 7.5 0M4.5 19.5h15" /></svg>
             <div style="font-size:.82rem;font-weight:600">Advocate</div>
             <div style="font-size:.7rem;color:var(--muted2);margin-top:.15rem">Review petitions</div>
           </div>
         </div>
       </div>
       <div class="frow" style="gap:.75rem">
-        <div><label class="modal-label">First name *</label><input class="modal-input" id="signup-fname" placeholder="Ramesh"></div>
-        <div><label class="modal-label">Last name</label><input class="modal-input" id="signup-lname" placeholder="Kumar"></div>
+        <div><label class="modal-label" for="signup-fname">First name *</label><input class="modal-input" id="signup-fname" placeholder="Ramesh"></div>
+        <div><label class="modal-label" for="signup-lname">Last name</label><input class="modal-input" id="signup-lname" placeholder="Kumar"></div>
       </div>
-      <div><label class="modal-label">Email *</label><input class="modal-input" id="signup-email" type="email" placeholder="you@example.com"></div>
-      <div><label class="modal-label">Phone *</label><input class="modal-input" id="signup-phone" placeholder="10-digit mobile"></div>
+      <div><label class="modal-label" for="signup-email">Email *</label><input class="modal-input" id="signup-email" type="email" placeholder="you@example.com"></div>
+      <div><label class="modal-label" for="signup-phone">Phone *</label><input class="modal-input" id="signup-phone" placeholder="10-digit mobile"></div>
       <!-- LAWYER-ONLY FIELDS -->
       <div id="lawyer-fields" style="display:none;grid-gap:.75rem;display:none">
-        <div><label class="modal-label">Bar Council registration no. *</label><input class="modal-input" id="signup-barreg" placeholder="e.g. AP/2019/12345"></div>
-        <div><label class="modal-label">Specialisation *</label>
+        <div><label class="modal-label" for="signup-barreg">Bar Council registration no. *</label><input class="modal-input" id="signup-barreg" placeholder="e.g. AP/2019/12345"></div>
+        <div><label class="modal-label" for="signup-spec">Specialisation *</label>
           <select class="modal-input" id="signup-spec">
             <option value="">Select specialisation</option>
             <option>Consumer law</option><option>Criminal law</option><option>Civil law</option>
@@ -1256,18 +1265,18 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
             <option>Cyber law</option><option>RTI / Administrative</option><option>General practice</option>
           </select>
         </div>
-        <div><label class="modal-label">State bar *</label><input class="modal-input" id="signup-statebar" placeholder="e.g. Telangana Bar Council"></div>
-        <div><label class="modal-label">Years of practice</label><input class="modal-input" id="signup-experience" type="number" placeholder="e.g. 5"></div>
+        <div><label class="modal-label" for="signup-statebar">State bar *</label><input class="modal-input" id="signup-statebar" placeholder="e.g. Telangana Bar Council"></div>
+        <div><label class="modal-label" for="signup-experience">Years of practice</label><input class="modal-input" id="signup-experience" type="number" placeholder="e.g. 5"></div>
       </div>
       <div id="lawyer-docs" style="display:none">
         <div style="margin-bottom:.5rem;padding:.75rem;background:rgba(212,168,67,0.06);border:1px solid rgba(212,168,67,0.2);border-radius:8px;font-size:.75rem;color:var(--gold);line-height:1.6">
           Upload all 3 documents. Admin verifies within 24-48 hours before you receive cases.
         </div>
-        <div><label class="modal-label">Bar Council ID card (front + back) *</label><input class="modal-input" id="doc-id-card" type="file" accept="image/*,.pdf" style="padding:.5rem"></div>
-        <div style="margin-top:.5rem"><label class="modal-label">Enrolment certificate *</label><input class="modal-input" id="doc-enrolment" type="file" accept="image/*,.pdf" style="padding:.5rem"></div>
-        <div style="margin-top:.5rem"><label class="modal-label">Government ID (Aadhaar/PAN/Passport) *</label><input class="modal-input" id="doc-govt-id" type="file" accept="image/*,.pdf" style="padding:.5rem"></div>
+        <div><label class="modal-label" for="doc-id-card">Bar Council ID card (front + back) *</label><input class="modal-input" id="doc-id-card" type="file" accept="image/*,.pdf" style="padding:.5rem"></div>
+        <div style="margin-top:.5rem"><label class="modal-label" for="doc-enrolment">Enrolment certificate *</label><input class="modal-input" id="doc-enrolment" type="file" accept="image/*,.pdf" style="padding:.5rem"></div>
+        <div style="margin-top:.5rem"><label class="modal-label" for="doc-govt-id">Government ID (Aadhaar/PAN/Passport) *</label><input class="modal-input" id="doc-govt-id" type="file" accept="image/*,.pdf" style="padding:.5rem"></div>
       </div>
-      <div><label class="modal-label">Password *</label><input class="modal-input" id="signup-password" type="password" placeholder="Min 8 characters"></div>
+      <div><label class="modal-label" for="signup-password">Password *</label><div style="position:relative"><input class="modal-input" id="signup-password" type="password" placeholder="Min 8 characters" style="padding-right:3rem"><button type="button" onclick="togglePwd('signup-password',this)" aria-label="Show password" style="position:absolute;right:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;font-size:.72rem;color:var(--muted2);cursor:pointer">Show</button></div></div>
       <button class="modal-submit" onclick="doSignup()">Create account →</button>
     </div>
   </div>
@@ -1301,7 +1310,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
   <div class="builder-wrap">
     <div class="prog-wrap">
       <div class="prog-meta"><span class="prog-label" id="prog-label">Step 0 of 6</span><span class="prog-count" id="prog-count">0/6</span></div>
-      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-labelledby="prog-label"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
     </div>
 
     <!-- STEP 0: GATE -->
@@ -1314,7 +1323,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">This is an <strong>AI-generated draft</strong> — not verified legal advice. It is a starting point, not a final document.</span></label>
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">The verification clause is a <strong>legal oath</strong>. False statements = perjury under Section 193 BNS (up to 7 years).</span></label>
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">Filing in the wrong court or after the limitation period results in <strong>dismissal</strong>, not correction.</span></label>
-          <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">My details are processed only to generate this petition and <strong>not stored on any server</strong> after this session.</span></label>
+          <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">My details and this draft are <strong>stored securely</strong> in my account so I can access, download, or send them for lawyer review later.</span></label>
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">For amounts above ₹1 lakh or criminal matters, <strong>paid lawyer review is strongly recommended</strong>.</span></label>
         </div>
         <button class="btn btn-gold" id="gate-btn" onclick="goStep(1)" disabled>I understand — proceed →</button>
@@ -1353,15 +1362,15 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
       <div class="step-head"><div class="step-tag">Step 2 of 6 — Party details</div><h2 class="step-title">Who are the parties?</h2><p class="step-desc">Errors here appear in the sworn petition. Be precise.</p></div>
       <p style="font-size:.72rem;font-family:'DM Mono',monospace;letter-spacing:.08em;color:var(--muted2);margin-bottom:.75rem">YOUR DETAILS</p>
       <div class="fgrid">
-        <div class="frow"><div class="fg"><label>Full name *</label><input id="c-name" placeholder="e.g. Ramesh Kumar"></div><div class="fg"><label>Father's / Husband's name</label><input id="c-father" placeholder="e.g. Suresh Kumar"></div></div>
-        <div class="fg"><label>Full address *</label><input id="c-addr" placeholder="House no, street, city, state, PIN"></div>
-        <div class="frow"><div class="fg"><label>Phone *</label><input id="c-phone" placeholder="10-digit mobile"></div><div class="fg"><label>Email</label><input id="c-email" type="email" placeholder="email@example.com"></div></div>
-        <div class="frow"><div class="fg"><label>Age</label><input id="c-age" type="number" placeholder="e.g. 34"></div><div class="fg"><label>Occupation</label><input id="c-occ" placeholder="e.g. Software engineer"></div></div>
+        <div class="frow"><div class="fg"><label for="c-name">Full name *</label><input id="c-name" placeholder="e.g. Ramesh Kumar"></div><div class="fg"><label for="c-father">Father's / Husband's name</label><input id="c-father" placeholder="e.g. Suresh Kumar"></div></div>
+        <div class="fg"><label for="c-addr">Full address *</label><input id="c-addr" placeholder="House no, street, city, state, PIN"></div>
+        <div class="frow"><div class="fg"><label for="c-phone">Phone *</label><input id="c-phone" placeholder="10-digit mobile"></div><div class="fg"><label for="c-email">Email</label><input id="c-email" type="email" placeholder="email@example.com"></div></div>
+        <div class="frow"><div class="fg"><label for="c-age">Age</label><input id="c-age" type="number" placeholder="e.g. 34"></div><div class="fg"><label for="c-occ">Occupation</label><input id="c-occ" placeholder="e.g. Software engineer"></div></div>
       </div>
       <p style="font-size:.72rem;font-family:'DM Mono',monospace;letter-spacing:.08em;color:var(--muted2);margin:1.5rem 0 .75rem">OPPOSITE PARTY</p>
       <div class="fgrid">
-        <div class="fg"><label>Full name / Company name *</label><input id="o-name" placeholder="e.g. ABC Pvt Ltd or Rajesh Sharma"></div>
-        <div class="frow"><div class="fg"><label>Address</label><input id="o-addr" placeholder="Known address or 'address not known'"></div><div class="fg"><label>Role / designation</label><input id="o-role" placeholder="e.g. Proprietor, Director"></div></div>
+        <div class="fg"><label for="o-name">Full name / Company name *</label><input id="o-name" placeholder="e.g. ABC Pvt Ltd or Rajesh Sharma"></div>
+        <div class="frow"><div class="fg"><label for="o-addr">Address</label><input id="o-addr" placeholder="Known address or 'address not known'"></div><div class="fg"><label for="o-role">Role / designation</label><input id="o-role" placeholder="e.g. Proprietor, Director"></div></div>
       </div>
       <div class="btn-row"><button class="btn" onclick="goStep(1)">← Back</button><button class="btn btn-gold" onclick="goStep(3)">Continue →</button></div>
     </div>
@@ -1370,8 +1379,8 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
     <div class="builder-step" id="bstep-3">
       <div class="step-head"><div class="step-tag">Step 3 of 6 — Jurisdiction</div><h2 class="step-title">Which court to file in?</h2><p class="step-desc">Answer these — we auto-determine the correct court. Do not guess.</p></div>
       <div class="fgrid">
-        <div class="frow"><div class="fg"><label>Your state *</label><select id="j-state" onchange="updateJ()"><option value="">Select state</option><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Tamil Nadu</option><option>Kerala</option><option>Maharashtra</option><option>Delhi</option><option>Gujarat</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>Bihar</option><option>West Bengal</option><option>Madhya Pradesh</option><option>Punjab</option><option>Haryana</option><option>Odisha</option><option>Jharkhand</option><option>Uttarakhand</option><option>Assam</option><option>Other</option></select></div><div class="fg"><label>Your district *</label><input id="j-dist" placeholder="e.g. Jagtial" oninput="updateJ()"></div></div>
-        <div class="fg"><label>Claim amount (if applicable)</label><input id="j-amount" type="number" placeholder="e.g. 45000" oninput="updateJ()"></div>
+        <div class="frow"><div class="fg"><label for="j-state">Your state *</label><select id="j-state" onchange="updateJ()"><option value="">Select state</option><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Tamil Nadu</option><option>Kerala</option><option>Maharashtra</option><option>Delhi</option><option>Gujarat</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>Bihar</option><option>West Bengal</option><option>Madhya Pradesh</option><option>Punjab</option><option>Haryana</option><option>Odisha</option><option>Jharkhand</option><option>Uttarakhand</option><option>Assam</option><option>Other</option></select></div><div class="fg"><label for="j-dist">Your district *</label><input id="j-dist" placeholder="e.g. Jagtial" oninput="updateJ()"></div></div>
+        <div class="fg"><label for="j-amount">Claim amount (if applicable)</label><input id="j-amount" type="number" placeholder="e.g. 45000" oninput="updateJ()"></div>
         <div class="j-note" id="j-note"></div>
       </div>
       <div class="btn-row"><button class="btn" onclick="goStep(2)">← Back</button><button class="btn btn-gold" onclick="goStep(4)">Continue →</button></div>
@@ -1381,9 +1390,9 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
     <div class="builder-step" id="bstep-4">
       <div class="step-head"><div class="step-tag">Step 4 of 6 — Case facts</div><h2 class="step-title">What happened?</h2><p class="step-desc">Specific dates, amounts, events. Vague facts = weak petition.</p></div>
       <div class="fgrid">
-        <div class="fg"><label>Describe the incident in detail (dates, amounts, names, sequence) *</label><textarea id="facts" rows="7" placeholder="e.g. On 12 March 2025, I paid ₹45,000 to ABC Pvt Ltd (invoice no. INV-4521) for a LG refrigerator. Delivered 14 March with damaged compressor. Filed written complaints on 15 March, 2 April, 10 April 2025 by email (copies available). No action taken despite 3 follow-ups..."></textarea></div>
-        <div class="frow"><div class="fg"><label>Amount involved</label><input id="amount" placeholder="e.g. ₹45,000"></div><div class="fg"><label>Date of incident</label><input id="incident-date" type="date" onchange="syncLimDate()"></div></div>
-        <div class="fg"><label>Relief / outcome you want *</label><input id="relief" placeholder="e.g. Full refund ₹45,000 + compensation ₹20,000 + litigation cost"></div>
+        <div class="fg"><label for="facts">Describe the incident in detail (dates, amounts, names, sequence) *</label><textarea id="facts" rows="7" placeholder="e.g. On 12 March 2025, I paid ₹45,000 to ABC Pvt Ltd (invoice no. INV-4521) for a LG refrigerator. Delivered 14 March with damaged compressor. Filed written complaints on 15 March, 2 April, 10 April 2025 by email (copies available). No action taken despite 3 follow-ups..."></textarea></div>
+        <div class="frow"><div class="fg"><label for="amount">Amount involved</label><input id="amount" placeholder="e.g. ₹45,000"></div><div class="fg"><label for="incident-date">Date of incident</label><input id="incident-date" type="date" onchange="syncLimDate()"></div></div>
+        <div class="fg"><label for="relief">Relief / outcome you want *</label><input id="relief" placeholder="e.g. Full refund ₹45,000 + compensation ₹20,000 + litigation cost"></div>
         <div class="fg"><label>Documents you have</label><div class="doc-tags" id="doc-tags"></div></div>
       </div>
       <div class="btn-row"><button class="btn" onclick="goStep(3)">← Back</button><button class="btn btn-solid-gold" onclick="doGenerate()">Generate petition + analysis ↗</button></div>
@@ -1441,9 +1450,9 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
           </div>
           <div class="lawyer-form">
             <div class="lawyer-form-title">YOUR CONTACT FOR REVIEW</div>
-            <div class="frow"><div class="fg"><label>Name</label><input id="lr-name" placeholder="Your full name"></div><div class="fg"><label>WhatsApp / Phone *</label><input id="lr-phone" placeholder="10-digit number"></div></div>
-            <div class="fg"><label>Email *</label><input id="lr-email" type="email" placeholder="email@example.com"></div>
-            <div class="fg"><label>Additional notes for the lawyer (optional)</label><textarea id="lr-notes" rows="2" placeholder="Any specific concerns, documents you have, urgency..."></textarea></div>
+            <div class="frow"><div class="fg"><label for="lr-name">Name</label><input id="lr-name" placeholder="Your full name"></div><div class="fg"><label for="lr-phone">WhatsApp / Phone *</label><input id="lr-phone" placeholder="10-digit number"></div></div>
+            <div class="fg"><label for="lr-email">Email *</label><input id="lr-email" type="email" placeholder="email@example.com"></div>
+            <div class="fg"><label for="lr-notes">Additional notes for the lawyer (optional)</label><textarea id="lr-notes" rows="2" placeholder="Any specific concerns, documents you have, urgency..."></textarea></div>
           </div>
           <div class="privacy-card" style="margin-top:1rem">
             <strong style="color:var(--text)">Data handling</strong> — Your draft and contact details will be shared only with the assigned advocate under confidentiality terms. Used only for this review. Not stored beyond assignment.
@@ -1484,9 +1493,9 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
       <div class="add-lawyer-form">
         <div class="add-lawyer-title">ADD NEW ADVOCATE</div>
         <div class="fgrid">
-          <div class="frow"><div class="fg"><label>Full name *</label><input id="al-name" placeholder="Advocate Priya Sharma"></div><div class="fg"><label>Bar Council registration no. *</label><input id="al-reg" placeholder="AP/2019/12345"></div></div>
-          <div class="frow"><div class="fg"><label>Specialisation *</label><select id="al-spec"><option value="">Select</option><option>Consumer law</option><option>Criminal law</option><option>Civil law</option><option>Labour law</option><option>Property law</option><option>Family law</option><option>Cyber law</option><option>RTI / Administrative</option></select></div><div class="fg"><label>State bar</label><input id="al-state" placeholder="e.g. Telangana"></div></div>
-          <div class="frow"><div class="fg"><label>WhatsApp</label><input id="al-phone" placeholder="10-digit"></div><div class="fg"><label>Email *</label><input id="al-email" type="email" placeholder="advocate@email.com"></div></div>
+          <div class="frow"><div class="fg"><label for="al-name">Full name *</label><input id="al-name" placeholder="Advocate Priya Sharma"></div><div class="fg"><label for="al-reg">Bar Council registration no. *</label><input id="al-reg" placeholder="AP/2019/12345"></div></div>
+          <div class="frow"><div class="fg"><label for="al-spec">Specialisation *</label><select id="al-spec"><option value="">Select</option><option>Consumer law</option><option>Criminal law</option><option>Civil law</option><option>Labour law</option><option>Property law</option><option>Family law</option><option>Cyber law</option><option>RTI / Administrative</option></select></div><div class="fg"><label for="al-state">State bar</label><input id="al-state" placeholder="e.g. Telangana"></div></div>
+          <div class="frow"><div class="fg"><label for="al-phone">WhatsApp</label><input id="al-phone" placeholder="10-digit"></div><div class="fg"><label for="al-email">Email *</label><input id="al-email" type="email" placeholder="advocate@email.com"></div></div>
         </div>
         <div class="btn-row" style="margin-top:1rem"><button class="btn btn-gold" onclick="addLawyer()">Add advocate</button></div>
       </div>
@@ -1918,13 +1927,41 @@ function selectRole(role) {
   var lf = document.getElementById('lawyer-fields');
   var sel = 'border:1.5px solid var(--gold);background:var(--gold3);border-radius:9px;padding:.75rem;text-align:center;cursor:pointer;';
   var def = 'border:1px solid var(--border2);border-radius:9px;padding:.75rem;text-align:center;cursor:pointer;';
-  if (role === 'citizen') { cEl.style.cssText = sel; lEl.style.cssText = def; lf.style.display = 'none'; }
-  else { lEl.style.cssText = sel; cEl.style.cssText = def; lf.style.display = 'grid'; lf.style.gap = '.75rem'; }
+  if (role === 'citizen') { cEl.style.cssText = sel; lEl.style.cssText = def; lf.style.display = 'none'; cEl.setAttribute('aria-checked','true'); lEl.setAttribute('aria-checked','false'); }
+  else { lEl.style.cssText = sel; cEl.style.cssText = def; lf.style.display = 'grid'; lf.style.gap = '.75rem'; lEl.setAttribute('aria-checked','true'); cEl.setAttribute('aria-checked','false'); }
 }
 
 // ── AUTH ──────────────────────────────────────────────────────
-function openAuth(tab) { document.getElementById('auth-modal').classList.add('open'); switchTab(tab); }
-function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+function togglePwd(id, btn) {
+  var el = document.getElementById(id);
+  var show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.textContent = show ? 'Hide' : 'Show';
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
+var lastFocusedBeforeModal = null;
+function openAuth(tab) {
+  lastFocusedBeforeModal = document.activeElement;
+  document.getElementById('auth-modal').classList.add('open');
+  switchTab(tab);
+  var closeBtn = document.querySelector('#auth-modal .modal-close');
+  if (closeBtn) closeBtn.focus();
+}
+function closeAuth() {
+  document.getElementById('auth-modal').classList.remove('open');
+  if (lastFocusedBeforeModal && lastFocusedBeforeModal.focus) lastFocusedBeforeModal.focus();
+}
+document.addEventListener('keydown', function(e) {
+  var modal = document.getElementById('auth-modal');
+  if (!modal.classList.contains('open')) return;
+  if (e.key === 'Escape') { closeAuth(); return; }
+  if (e.key !== 'Tab') return;
+  var focusables = modal.querySelectorAll('button, input, select, textarea, a[href]');
+  if (!focusables.length) return;
+  var first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 function switchTab(t) {
   document.getElementById('auth-login').style.display = t === 'login' ? 'grid' : 'none';
   document.getElementById('auth-signup').style.display = t === 'signup' ? 'grid' : 'none';
@@ -2075,6 +2112,7 @@ function goStep(n) {
   document.getElementById('prog-fill').style.width = pct[n] + '%';
   document.getElementById('prog-label').textContent = 'Step ' + n + ' of 6 — ' + (labels[n] || '');
   document.getElementById('prog-count').textContent = n + '/6';
+  document.querySelector('.prog-bar').setAttribute('aria-valuenow', n);
   window.scrollTo(0, 0);
   if (n === 4) renderDocs();
 }
@@ -2460,9 +2498,9 @@ async function viewLawyerDocs(lawyerId) {
       '<p><strong>State Bar:</strong> ' + l.state_bar + '</p>' +
       '<p><strong>BCI Verify:</strong> <a href="https://www.barcouncilofindia.org" target="_blank" style="color:blue">Search on BCI portal →</a></p>' +
       '<hr style="margin:1.5rem 0">' +
-      (l.id_card_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Bar Council ID Card</h3><img src="' + l.id_card_signed_url + '" style="max-width:100%;border:1px solid #ddd;border-radius:8px"></div>' : '<p>ID card not uploaded</p>') +
-      (l.enrolment_cert_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Enrolment Certificate</h3><img src="' + l.enrolment_cert_signed_url + '" style="max-width:100%;border:1px solid #ddd;border-radius:8px"></div>' : '<p>Enrolment certificate not uploaded</p>') +
-      (l.govt_id_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Government ID</h3><img src="' + l.govt_id_signed_url + '" style="max-width:100%;border:1px solid #ddd;border-radius:8px"></div>' : '<p>Govt ID not uploaded</p>') +
+      (l.id_card_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Bar Council ID Card</h3><img src="' + l.id_card_signed_url + '" alt="Bar Council ID card uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:8px"></div>' : '<p>ID card not uploaded</p>') +
+      (l.enrolment_cert_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Enrolment Certificate</h3><img src="' + l.enrolment_cert_signed_url + '" alt="Bar enrolment certificate uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:8px"></div>' : '<p>Enrolment certificate not uploaded</p>') +
+      (l.govt_id_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Government ID</h3><img src="' + l.govt_id_signed_url + '" alt="Government ID uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:8px"></div>' : '<p>Govt ID not uploaded</p>') +
       '</div>';
     var w = window.open('', '_blank');
     w.document.write(html);
@@ -2559,7 +2597,9 @@ function showToast(msg, type) {
 
 function toggleMobileMenu() {
   var nl = document.getElementById('nav-links'); var hb = document.getElementById('nav-hamburger');
-  nl.classList.toggle('open'); hb.classList.toggle('open');
+  var open = nl.classList.toggle('open'); hb.classList.toggle('open');
+  hb.setAttribute('aria-expanded', open ? 'true' : 'false');
+  hb.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 }
 
 // ── SCROLL REVEAL ─────────────────────────────────────────────

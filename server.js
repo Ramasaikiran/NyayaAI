@@ -8,9 +8,33 @@ const path = require('path');
 const app = express();
 
 // ── SECURITY MIDDLEWARE ───────────────────────────────────────
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://checkout.razorpay.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'", 'https://api.razorpay.com'],
+      frameSrc: ['https://api.razorpay.com'],
+      objectSrc: ["'none'"]
+    }
+  }
+}));
+// Wildcard origin ('*') combined with credentials:true is invalid — browsers
+// reject it, and it would be unsafe anyway since cookies/auth headers are allowed.
+// FRONTEND_URL must be set to the real deployed origin(s), comma-separated.
+if (!process.env.FRONTEND_URL) {
+  console.warn('WARNING: FRONTEND_URL is not set. CORS will block all cross-origin requests.');
+}
+const allowedOrigins = (process.env.FRONTEND_URL || '').split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true); // same-origin / server-to-server / curl
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true
 }));
 app.use(express.json({ limit: '10mb' }));

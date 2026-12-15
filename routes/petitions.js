@@ -19,6 +19,15 @@ router.post('/generate', auth, async (req, res) => {
     } = req.body;
 
     if (!facts || !relief) return res.status(400).json({ error: 'Case facts and relief are required' });
+    if (!complainant?.name || !complainant?.address || !complainant?.phone) {
+      return res.status(400).json({ error: 'Complainant name, address and phone are required' });
+    }
+    if (!opponent?.name) {
+      return res.status(400).json({ error: 'Opposite party name is required' });
+    }
+    if (facts.length > 8000 || relief.length > 2000) {
+      return res.status(400).json({ error: 'Facts or relief text is too long' });
+    }
 
     // Call Anthropic API
     const prompt = `You are a senior Indian legal drafter. Return ONLY a JSON object — no markdown, no backticks — with these exact keys:
