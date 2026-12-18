@@ -53,6 +53,7 @@ app.use('/api/reviews',   require('./routes/reviews'));
 app.use('/api/payments',  require('./routes/payments'));
 app.use('/api/admin',     require('./routes/admin'));
 app.use('/api/lawyer',    require('./routes/lawyers'));
+app.use('/api/intake',    require('./routes/intake'));
 
 // ── HEALTH CHECK ──────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
