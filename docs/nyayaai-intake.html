@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NyayaAI: find the right legal help</title>
+<meta name="claude:search" content="Legal help intake page for India. A person types their problem in English, Hindi or Telugu, sees which kind of case it is using fixed keyword rules, then sees verified lawyers online or nearby. Location is optional. Demo with sample data.">
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--ink:#101828;--mute:#5b6577;--line:#d9dee7;--brand:#2b3a8c;--brand-ink:#fff;--warn:#b42318;--warn-bg:#fdecea;--ok:#146c43;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--surface:#171e2e;--ink:#eef1f7;--mute:#a3adc2;--line:#2b3550;--brand:#8da2ff;--brand-ink:#0f1420;--warn:#ff9b8f;--warn-bg:#3a1b1a;--ok:#6fd3a0}}
+:root[data-theme="dark"]{--bg:#0f1420;--surface:#171e2e;--ink:#eef1f7;--mute:#a3adc2;--line:#2b3550;--brand:#8da2ff;--brand-ink:#0f1420;--warn:#ff9b8f;--warn-bg:#3a1b1a;--ok:#6fd3a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans Devanagari","Noto Sans Telugu",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h1{font:700 clamp(28px,6vw,40px)/1.15 "Iowan Old Style",Georgia,serif;margin:12px 0 8px}
+h2{font:600 20px/1.3 "Iowan Old Style",Georgia,serif;margin:28px 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:150px;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;resize:vertical}
+textarea:focus,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip,button,select,input{font:inherit}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer;min-height:48px}
+.btn.alt{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.urgent{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.urgent a{color:inherit;font-weight:700}
+.hidden{display:none}
+.lawyer{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
+.lawyer:first-child{border-top:0}.lawyer b{display:block}
+.badge{color:var(--ok);font-size:13px;font-weight:600}
+select,input[type=tel]{padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px}
+@media(prefers-reduced-motion:no-preference){#result{animation:in .25s ease-out}@keyframes in{from{opacity:.3}to{opacity:1}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Tell us what happened.</h1>
+<p class="mute">Write in English, हिंदी or తెలుగు. We sort your case with fixed rules. No guessing.</p>
+<textarea id="story" aria-label="Describe your problem" placeholder="Example: My friend was arrested last night. / मेरा चेक बाउंस हो गया / నా భర్త నన్ను వేధిస్తున్నాడు"></textarea>
+
+<div id="result" class="hidden" aria-live="polite">
+  <div id="urgent" class="panel urgent hidden">
+    <b>This sounds urgent.</b> Call <a href="tel:112">112</a> for emergencies. Free legal aid helpline: <a href="tel:15100">15100</a> (verify before launch). Then request a lawyer below.
+  </div>
+  <div class="panel">
+    <p id="verdict" style="font-weight:600;margin-bottom:6px"></p>
+    <p id="why" class="mute"></p>
+    <div id="pick" class="row" role="group" aria-label="Choose your case type"></div>
+  </div>
+</div>
+
+<section id="lawyers" class="hidden">
+  <h2>Verified lawyers for <span id="catName"></span></h2>
+  <div class="row" role="group" aria-label="Where do you want help">
+    <button class="chip" id="mOnline" aria-pressed="true">Online, anywhere</button>
+    <button class="chip" id="mNear" aria-pressed="false">Near me</button>
+  </div>
+  <div id="loc" class="panel hidden">
+    <p class="mute">Optional. Adds nearby lawyers. You can skip this.</p>
+    <div class="row">
+      <select id="city" aria-label="Your city"><option value="">Choose city</option><option>Hyderabad</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option><option>Chennai</option><option>Kolkata</option></select>
+      <button class="btn alt" id="geo">Use my location</button>
+    </div>
+  </div>
+  <div class="panel" id="list"></div>
+  <p class="mute">Demo data. Lawyers are not ranked or rated. Sorted by distance, then next free slot.</p>
+
+  <div class="panel">
+    <b>Not ready to pick? We’ll call you.</b>
+    <div class="row">
+      <input type="tel" id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" aria-label="Mobile number">
+      <button class="btn" id="save">Request callback</button>
+    </div>
+    <p id="saved" class="mute hidden">Saved. We’ll call within 30 minutes. No city needed.</p>
+  </div>
+</section>
+<p class="mute">NyayaAI shares legal information. It is not a law firm and does not give legal advice.</p>
+</main>
+<script>
+// Fixed lexicon. Mirrors category_keywords in the database. Weight 1-3.
+const CATS={criminal:"Criminal",money:"Money and cheques",family:"Family",property:"Property",consumer:"Consumer",cyber:"Cyber crime"};
+const LEX={
+criminal:[["arrest",3],["police",2],["fir",3],["bail",3],["jail",2],["murder",3],["theft",2],["गिरफ्तार",3],["पुलिस",2],["जमानत",3],["एफआईआर",3],["అరెస్ట్",3],["పోలీస్",2],["బెయిల్",3],["కేసు నమోదు",2]],
+money:[["cheque",3],["check bounce",3],["loan",2],["recovery",2],["cheat",2],["fraud",2],["चेक बाउंस",3],["चेक",2],["कर्ज",2],["उधार",2],["చెక్",2],["బౌన్స్",3],["అప్పు",2],["మోసం",2]],
+family:[["divorce",3],["dowry",3],["husband",1],["wife",1],["custody",3],["maintenance",2],["harass",1],["तलाक",3],["दहेज",3],["पति",1],["पत्नी",1],["విడాకులు",3],["భర్త",1],["వరకట్నం",3],["వేధిస్తున్నాడు",2]],
+property:[["land",2],["property",2],["tenant",2],["landlord",2],["eviction",3],["registration",1],["जमीन",2],["किराएदार",2],["मकान",1],["భూమి",2],["ఆస్తి",2],["అద్దె",2]],
+consumer:[["refund",3],["defective",3],["warranty",2],["consumer",3],["delivery",1],["रिफंड",3],["खराब सामान",2],["రీఫండ్",3],["వినియోగదారు",3]],
+cyber:[["hacked",3],["online fraud",3],["otp",2],["upi",2],["phishing",3],["blackmail",3],["हैक",3],["ऑनलाइन ठगी",3],["హ్యాక్",3],["సైబర్",3]]};
+const URGENT=["arrest","fir","bail","beaten","threat","गिरफ्तार","जमानत","धमकी","అరెస్ట్","బెయిల్","బెదిరింపు"];
+let cat=null,mode="online";
+const $=id=>document.getElementById(id);
+function classify(t){t=t.toLowerCase();const s=Object.entries(LEX).map(([k,w])=>[k,w.reduce((a,[x,v])=>a+(t.includes(x)?v:0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+const [a,b]=[s[0],s[1]];return{scores:s,confident:!!a&&a[1]>=3&&(!b||a[1]>=b[1]*1.5)}}
+function pickCat(k){cat=k;$("catName").textContent=CATS[k];$("lawyers").classList.remove("hidden");render();[...$("pick").children].forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k))}
+function onInput(){const t=$("story").value.trim();if(t.length<8){$("result").classList.add("hidden");return}
+$("result").classList.remove("hidden");const r=classify(t);
+$("urgent").classList.toggle("hidden",!URGENT.some(u=>t.toLowerCase().includes(u)));
+const pick=$("pick");pick.innerHTML="";
+const opts=r.scores.length?r.scores.slice(0,3).map(x=>x[0]):Object.keys(CATS);
+opts.concat(r.scores.length&&r.scores.length<3?Object.keys(CATS).filter(k=>!opts.includes(k)).slice(0,2):[]).forEach(k=>{const b=document.createElement("button");b.className="chip";b.dataset.k=k;b.textContent=CATS[k];b.setAttribute("aria-pressed","false");b.onclick=()=>pickCat(k);pick.appendChild(b)});
+if(r.confident){$("verdict").textContent="Looks like: "+CATS[r.scores[0][0]];$("why").textContent="Matched words in your text. Wrong? Pick another below.";pickCat(r.scores[0][0])}
+else{$("verdict").textContent="Not sure yet. Which fits best?";$("why").textContent=r.scores.length?"We found mixed signals, so you choose.":"We found no clear words, so you choose.";cat=null;$("lawyers").classList.add("hidden")}}
+const LAW=[["Adv. Sample One","Hyderabad",["criminal","money"],"Today 4 pm"],["Adv. Sample Two","Mumbai",["family","property"],"Tomorrow 11 am"],["Adv. Sample Three","Delhi",["criminal","cyber"],"Today 6 pm"],["Adv. Sample Four","Chennai",["consumer","money"],"Tomorrow 10 am"],["Adv. Sample Five","Hyderabad",["family","criminal"],"Today 5 pm"]];
+function render(){const c=$("city").value,near=mode==="near"&&c;let rows=LAW.filter(l=>l[2].includes(cat));
+if(near)rows=rows.sort((a,b)=>(b[1]===c)-(a[1]===c));
+$("list").innerHTML=rows.length?rows.map(l=>`<div class="lawyer"><div><b>${l[0]}</b><span class="badge">Verified</span> <span class="mute">${near&&l[1]===c?l[1]+" · nearby":"Online consult"}</span><div class="mute">Next free: ${l[3]}</div></div><button class="btn">Request</button></div>`).join(""):'<p class="mute">No lawyers yet for this type. Request a callback below.</p>'}
+$("story").addEventListener("input",()=>{clearTimeout(window.__t);window.__t=setTimeout(onInput,350)});
+$("mOnline").onclick=()=>{mode="online";$("mOnline").setAttribute("aria-pressed","true");$("mNear").setAttribute("aria-pressed","false");$("loc").classList.add("hidden");render()};
+$("mNear").onclick=()=>{mode="near";$("mNear").setAttribute("aria-pressed","true");$("mOnline").setAttribute("aria-pressed","false");$("loc").classList.remove("hidden");render()};
+$("city").onchange=render;
+$("geo").onclick=()=>{navigator.geolocation?navigator.geolocation.getCurrentPosition(()=>{$("city").value="Hyderabad";render()},()=>{$("geo").textContent="Location blocked. Pick a city."}):0};
+$("save").onclick=()=>{if(/^[6-9]\d{9}$/.test($("phone").value))$("saved").classList.remove("hidden");else{$("phone").focus();$("phone").setAttribute("aria-invalid","true")}};
+</script>
+</body>
+</html>

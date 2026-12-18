@@ -305,4 +305,21 @@ router.put('/notifications/:id/read', async (req, res) => {
   }
 });
 
+
+// ── CALLBACK LEADS (from intake) ──────────────────────────────
+router.get('/leads', async (req, res) => {
+  try {
+    const { data, error } = await supabase.from('leads').select('*').order('created_at', { ascending: false }).limit(200);
+    if (error) throw error;
+    res.json({ leads: data });
+  } catch (err) { res.status(500).json({ error: 'Failed to fetch leads' }); }
+});
+router.post('/leads/:id/status', async (req, res) => {
+  const { status } = req.body || {};
+  if (!['new','contacted','converted','closed'].includes(status)) return res.status(400).json({ error: 'Bad status' });
+  const { error } = await supabase.from('leads').update({ status }).eq('id', req.params.id);
+  if (error) return res.status(500).json({ error: 'Failed to update lead' });
+  res.json({ message: 'Lead updated' });
+});
+
 module.exports = router;
