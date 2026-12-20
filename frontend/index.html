@@ -75,10 +75,11 @@ input,textarea,select{font-family:'Manrope',sans-serif}
 .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,7vw,6rem);font-weight:700;line-height:1.03;letter-spacing:-.025em;margin-bottom:1.25rem;animation:fadeUp .8s .1s ease forwards;opacity:0}
 .hero-title em{color:var(--gold);font-style:italic}
 .hero-sub{font-size:1.05rem;color:var(--muted2);max-width:560px;margin:0 auto 2.5rem;font-weight:300;animation:fadeUp .8s .2s ease forwards;opacity:0}
-.hero-stats{display:flex;gap:2.5rem;justify-content:center;margin-bottom:2.5rem;animation:fadeUp .8s .3s ease forwards;opacity:0}
-.hero-stat{text-align:center}
-.hero-stat-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--gold)}
-.hero-stat-label{font-size:.72rem;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:.06em}
+.hero-stats{display:flex;gap:1.1rem;justify-content:center;align-items:baseline;margin-bottom:2.5rem;animation:fadeUp .8s .3s ease forwards;opacity:0;flex-wrap:wrap}
+.hero-stat{display:inline-flex;align-items:baseline;gap:.4rem}
+.hero-stat:not(:last-child)::after{content:'·';color:var(--border2);margin-left:1.1rem;font-size:1.1rem}
+.hero-stat-num{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--gold)}
+.hero-stat-label{font-size:.82rem;color:var(--muted)}
 .hero-actions{display:flex;gap:.875rem;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s .35s ease forwards;opacity:0}
 .btn-hero-primary{padding:.9rem 2rem;background:var(--gold);color:#07060a;border:none;border-radius:4px;font-size:.9rem;font-weight:700;transition:opacity .2s,transform .15s}
 .btn-hero-primary:hover{opacity:.88;transform:translateY(-1px)}
@@ -100,28 +101,31 @@ input,textarea,select{font-family:'Manrope',sans-serif}
 .section-eyebrow::after{content:'';flex:1;height:1px;background:var(--border)}
 .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.1;margin-bottom:.75rem}
 .section-sub{color:var(--muted2);font-size:.95rem;max-width:560px}
-.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:3rem}
-.feature-card {
-  background: var(--s1);
-  border: 1px solid var(--border);
-  border-radius:4px;
-  padding: 1.5rem;
-  position: relative;
-  overflow: hidden;
-  box-shadow:none;
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:2.5rem;counter-reset:clause;border-top:1px solid var(--rule)}
+.feature-card{
+  display:grid;
+  grid-template-columns:2.75rem 1fr;
+  gap:0 1rem;
+  padding:1.75rem 1rem;
+  border-bottom:1px solid var(--rule);
+  position:relative;
 }
-.feature-card:hover {
-  border-color: var(--border2);
-  transform: translateY(-6px);
-  box-shadow:none;
+.features-grid .feature-card:nth-child(odd){border-right:1px solid var(--rule)}
+.feature-card::before{
+  counter-increment:clause;
+  content:counter(clause,decimal-leading-zero);
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;
+  font-weight:700;
+  color:var(--gold);
+  line-height:1;
+  grid-row:1 / 3;
 }
-.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent);opacity:0;transition:opacity .25s}
-.feature-card:hover::before{opacity:1}
-.feature-icon{font-size:1.5rem;margin-bottom:.875rem}
-.feature-title{font-size:.9rem;font-weight:600;margin-bottom:.4rem}
-.feature-desc{font-size:.82rem;color:var(--muted2);line-height:1.6}
-.feature-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:.6rem;padding:.2rem .5rem;border-radius:4px;margin-top:.75rem}
+.feature-icon{display:none}
+.feature-title{font-size:.95rem;font-weight:600;margin-bottom:.4rem;grid-column:2}
+.feature-desc{font-size:.82rem;color:var(--muted2);line-height:1.6;grid-column:2}
+.feature-tag{display:block;font-size:.72rem;font-style:italic;font-family:'Cormorant Garamond',serif;margin-top:.6rem;grid-column:2}
+.tag-green,.tag-amber,.tag-red,.tag-blue{background:none;border:none;padding:0}
 .tag-green{background:var(--green2);color:var(--green);border:1px solid rgba(76,175,130,0.25)}
 .tag-amber{background:var(--amber2);color:var(--amber);border:1px solid rgba(232,148,58,0.25)}
 .tag-red{background:var(--red2);color:var(--red);border:1px solid rgba(224,82,82,0.25)}
@@ -130,17 +134,14 @@ input,textarea,select{font-family:'Manrope',sans-serif}
 /* HOW IT WORKS */
 .hiw-section{background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5rem 2rem}
 .hiw-inner{max-width:1000px;margin:0 auto}
-.hiw-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;position:relative}
-.hiw-steps::before{content:'';position:absolute;top:28px;left:15%;right:15%;height:1px;background:linear-gradient(to right,transparent,var(--border),var(--border),transparent)}
+.hiw-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem}
 .hiw-step {
-  text-align: center;
-  padding: 0 .5rem;
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-align: left;
+  padding: 1.25rem 0 0;
+  border-top: 2px solid var(--gold);
 }
-.hiw-step:hover {
-  transform: translateY(-5px);
-}
-.hiw-num{width:56px;height:56px;border-radius:50%;background:var(--s2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--gold)}
+.hiw-num{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--gold);margin-bottom:.6rem}
+.hiw-num::before{content:'0'}
 .hiw-title{font-size:.875rem;font-weight:600;margin-bottom:.4rem}
 .hiw-desc{font-size:.78rem;color:var(--muted2);line-height:1.55}
 
@@ -192,11 +193,12 @@ input,textarea,select{font-family:'Manrope',sans-serif}
   transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
 }
 .pricing-card.featured {
-  border-color: var(--gold);
-  background: linear-gradient(135deg, rgba(181, 138, 42, 0.02), var(--s1));
+  border-color: var(--border);
+  border-left: 3px solid var(--gold);
+  background: var(--s1);
   box-shadow:none;
 }
-.pricing-featured-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:#07060a;font-size:.65rem;font-weight:700;padding:.3rem .875rem;border-radius:4px;font-family:'DM Mono',monospace;letter-spacing:.06em;white-space:nowrap}
+.pricing-featured-badge{display:inline-block;color:var(--gold);font-size:.78rem;font-style:italic;font-family:'Cormorant Garamond',serif;margin-bottom:.5rem}
 .pricing-label{font-size:.75rem;color:var(--muted2);font-family:'DM Mono',monospace;letter-spacing:.06em;margin-bottom:.5rem}
 .pricing-price{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:700;color:var(--gold);margin-bottom:.25rem}
 .pricing-period{font-size:.78rem;color:var(--muted);margin-bottom:1.25rem}
@@ -535,8 +537,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 .hiw-step:nth-child(4){transition-delay:.3s}
 
 /* HIW number hover glow */
-.hiw-num{transition:background .25s,box-shadow .25s,color .25s}
-.hiw-step:hover .hiw-num{background:var(--gold2);box-shadow:none;color:var(--gold)}
+.hiw-step:hover{border-top-color:var(--text)}
 
 /* Stat number count-up effect */
 .hero-stat{animation:countUp .6s ease both}
@@ -637,6 +638,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 }
 @media(max-width:600px){
   .features-grid{grid-template-columns:1fr}
+  .features-grid .feature-card:nth-child(odd){border-right:none}
   .section{padding:3.5rem 1.25rem}
   .section-title{font-size:1.7rem}
 }
@@ -649,7 +651,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 }
 @media(max-width:480px){
   .hiw-steps{grid-template-columns:1fr;gap:1rem}
-  .hiw-num{width:44px;height:44px;font-size:1.1rem}
+  .hiw-num{font-size:1.1rem}
 }
 
 /* ── CASES GRID ── */
@@ -1067,7 +1069,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
           </svg>
         </div>
         <div class="feature-title">DPDP Act 2023 compliance</div>
-        <div class="feature-desc">Your case details — domestic violence, fraud, medical — are not stored on servers. Cleared after your session. No selling, no sharing.</div>
+        <div class="feature-desc">Your case details — domestic violence, fraud, medical — are stored securely under your account, only for drafting and lawyer review. No selling, no sharing.</div>
         <span class="feature-tag tag-blue">Privacy protected</span>
       </div>
       <div class="feature-card">
@@ -1131,14 +1133,14 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
       <h2 class="section-title">What most legal AI apps<br>don't bother building.</h2>
       <table class="diff-table">
         <tr><th>Safeguard</th><th>Other legal AI tools</th><th>Nyaya AI</th></tr>
-        <tr><td>Limitation period calculator</td><td class="cross">[No] User must know deadline</td><td class="check">[Yes] Auto-calculated with alert</td></tr>
-        <tr><td>Jurisdiction guidance</td><td class="cross">[No] User picks court manually</td><td class="check">[Yes] Auto-determined by state/amount</td></tr>
-        <tr><td>Criminal case screening</td><td class="cross">[No] No warning for false complaints</td><td class="check">[Yes] Sec 182/211 BNS gate</td></tr>
-        <tr><td>Perjury warning</td><td class="cross">[No] Fine print at best</td><td class="check">[Yes] Full-screen red alert</td></tr>
-        <tr><td>AI hallucination control</td><td class="cross">[No] AI invents missing facts</td><td class="check">[Yes] [TO BE FILLED] tags</td></tr>
-        <tr><td>Section confidence scoring</td><td class="cross">[No] No reliability signal</td><td class="check">[Yes] High / Verify / Consult tags</td></tr>
-        <tr><td>Data privacy (DPDP 2023)</td><td class="cross">[No] Data often stored/sold</td><td class="check">[Yes] Session-only, no storage</td></tr>
-        <tr><td>Lawyer review</td><td class="cross">[No] Referral only, no draft review</td><td class="check">[Yes] Draft reviewed & certified ₹299+</td></tr>
+        <tr><td>Limitation period calculator</td><td class="cross">No — user must know deadline</td><td class="check">Yes — auto-calculated with alert</td></tr>
+        <tr><td>Jurisdiction guidance</td><td class="cross">No — user picks court manually</td><td class="check">Yes — auto-determined by state/amount</td></tr>
+        <tr><td>Criminal case screening</td><td class="cross">No — no warning for false complaints</td><td class="check">Yes — sec 182/211 BNS gate</td></tr>
+        <tr><td>Perjury warning</td><td class="cross">No — fine print at best</td><td class="check">Yes — full-screen red alert</td></tr>
+        <tr><td>AI hallucination control</td><td class="cross">No — aI invents missing facts</td><td class="check">Yes — [TO BE FILLED] tags</td></tr>
+        <tr><td>Section confidence scoring</td><td class="cross">No — no reliability signal</td><td class="check">Yes — high / Verify / Consult tags</td></tr>
+        <tr><td>Data privacy (DPDP 2023)</td><td class="cross">No — data often sold to third parties</td><td class="check">Yes — stored only for your drafting and review, never sold</td></tr>
+        <tr><td>Lawyer review</td><td class="cross">No — referral only, no draft review</td><td class="check">Yes — draft reviewed & certified ₹299+</td></tr>
       </table>
     </div>
   </div>
@@ -1148,7 +1150,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
     <h2 class="section-title">Start free. Upgrade<br>when you need certainty.</h2>
     <div class="pricing-grid">
       <div class="pricing-card">
-        <div class="pricing-label">FREE</div>
+        <div class="pricing-label">Free</div>
         <div class="pricing-price">₹0</div>
         <div class="pricing-period">Always free</div>
         <ul class="pricing-features">
@@ -1162,8 +1164,8 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
         <button class="pricing-btn" onclick="openAuth('signup')">Get started free</button>
       </div>
       <div class="pricing-card featured">
-        <div class="pricing-featured-badge">MOST POPULAR</div>
-        <div class="pricing-label">STANDARD REVIEW</div>
+        <div class="pricing-featured-badge">Most people choose this one</div>
+        <div class="pricing-label">Standard review</div>
         <div class="pricing-price">₹599</div>
         <div class="pricing-period">per petition review</div>
         <ul class="pricing-features">
@@ -1177,7 +1179,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
         <button class="pricing-btn" onclick="showPage('builder')">Draft & request review</button>
       </div>
       <div class="pricing-card">
-        <div class="pricing-label">PREMIUM</div>
+        <div class="pricing-label">Premium</div>
         <div class="pricing-price">₹999</div>
         <div class="pricing-period">per petition review</div>
         <ul class="pricing-features">
