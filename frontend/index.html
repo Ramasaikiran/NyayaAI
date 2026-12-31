@@ -504,6 +504,22 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
 @media(max-width:600px){#page-landing h1{font-size:48px}#page-landing h2{font-size:36px}.know li{display:block}.know b{display:block}.ledger strong{font-size:30px}}
 #stick{position:fixed;left:16px;right:16px;bottom:12px;z-index:400;box-shadow:0 4px 16px rgba(0,0,0,.3)}#stick[hidden]{display:none}@media(min-width:768px){#stick{left:auto}}.foot{padding-bottom:96px}.cta:disabled{opacity:.6}
 .voice{display:flex;gap:8px;align-items:center;margin-top:8px}
+/* Shared design system for inner pages */
+:root{--bg:#f4f5fd;--s1:#fff;--s2:#eef0fc;--s3:#e3e6fa;--border:#dde0f3;--border2:#b9bdd8;--rule:#dde0f3;--gold:#2436c9;--gold2:#e9ebfb;--text:#111433;--muted:#4a4e73;--muted2:#33375c}
+#page-builder,#page-dashboard,#page-lawyer,#page-admin{padding-top:96px;background:var(--bg);min-height:100vh;font-family:Poppins,sans-serif}
+.dash-header,.admin-header{background:#2436c9;color:#fff;border-radius:24px;padding:24px;border:0}
+.dash-header *,.admin-header *{color:#fff!important;border-color:#fff}
+.dash-welcome,.admin-title,.step-title,.gate-heading,.modal-logo{font-family:Poppins,sans-serif;font-weight:700}
+.dash-section-title{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0;margin:24px 0 12px}
+.dash-stat-card,.admin-stat,.gate-box,.builder-step,.petition-item,.tbl-wrap,.modal{background:#fff;border:1px solid var(--border);border-radius:24px}
+.dash-stat-num,.admin-stat-num{color:#2436c9;font-family:Poppins,sans-serif;font-weight:700}
+.btn,.petition-btn,.modal-submit,.admin-tab{border-radius:999px;font-weight:600}
+.btn-gold,.btn-solid-gold,.modal-submit{background:#ffc53d;border-color:#ffc53d;color:#111433}
+.admin-tabs{display:flex;flex-wrap:wrap;gap:8px;border:0}
+.admin-tab{background:#fff;border:1px solid var(--border2);padding:8px 16px}.admin-tab.active{background:#111433;color:#fff}
+.tbl-wrap{overflow-x:auto}.modal-input,.modal select,.builder-wrap input,.builder-wrap textarea,.builder-wrap select{border-radius:12px}
+.modal{box-shadow:12px 12px 0 #111433}
+@media(max-width:600px){#nav .nav-user,#nav .nav-avatar{display:none}#nav .nav-logo,#nav .nav-btn{white-space:nowrap}}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
