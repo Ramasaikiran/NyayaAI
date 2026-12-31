@@ -503,6 +503,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
 .end{text-align:center}.foot{font-size:14px;padding:32px 16px}.foot button{background:none;border:0;color:#fff;text-decoration:underline;margin:16px 16px 0 0}
 @media(max-width:600px){#page-landing h1{font-size:48px}#page-landing h2{font-size:36px}.know li{display:block}.know b{display:block}.ledger strong{font-size:30px}}
 #stick{position:fixed;left:16px;right:16px;bottom:12px;z-index:400;box-shadow:0 4px 16px rgba(0,0,0,.3)}#stick[hidden]{display:none}@media(min-width:768px){#stick{left:auto}}.foot{padding-bottom:96px}.cta:disabled{opacity:.6}
+.voice{display:flex;gap:8px;align-items:center;margin-top:8px}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
@@ -529,6 +530,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
 
 <!-- ══════════ LANDING PAGE ══════════ -->
 <div id="main-content" role="main">
+<div id="reset-box" hidden style="position:fixed;inset:0;z-index:900;background:#fff;padding:96px 16px"><div style="max-width:360px;margin:auto"><h2>Set a new password</h2><input class="in" id="new-pass" type="password" autocomplete="new-password" placeholder="Min 8 characters"><button class="cta" onclick="resetPassword()">Save password</button></div></div>
 <div id="page-landing" class="page active">
 <header class="band blue"><div class="in-w">
  <h1>What happened?</h1>
@@ -537,6 +539,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
   <label for="story" class="sr-only">What happened?</label>
   <textarea id="story" rows="4" maxlength="2000" placeholder="Type in English, हिंदी or తెలుగు"></textarea>
   <div class="bar"><div><button class="ex" onclick="tryIt('Police arrested my family member')">Arrest</button><button class="ex" onclick="tryIt('My cheque bounced and the buyer is not paying')">Cheque bounce</button><button class="ex" onclick="tryIt('I need a refund for a defective product')">Refund</button></div><button class="cta" id="check-btn" onclick="intake()">Check my problem</button></div>
+  <div class="voice"><select id="lang" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिंदी</option><option value="te-IN">తెలుగు</option></select><button class="ex" id="mic" onclick="speak()">🎤 Speak</button></div>
   <div id="in-out" aria-live="polite"></div>
  </div>
  <p class="fine">Free. No account. Your story is not stored. Emergency? Call 112.</p>
@@ -547,7 +550,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
 <section class="band" id="faq"><div class="in-w"><h2>Questions</h2><details><summary>Do I need an account?</summary><p>No, not for the problem check.</p></details><details><summary>Do you store my story?</summary><p>No. It is used once to find the category.</p></details><details><summary>Is this legal advice?</summary><p>No. It is general awareness only.</p></details><details><summary>Which languages work?</summary><p>English, Hindi and Telugu.</p></details><details><summary>How are advocates checked?</summary><p>An admin reviews Bar Council documents.</p></details><details><summary>Are you a government service?</summary><p>No. Nyaya AI is a private platform.</p></details></div></section>
 <section class="band blue end"><div class="in-w"><h2>Take the first step.</h2><button class="cta" onclick="tryIt()">Check my problem</button></div></section>
 <button id="stick" class="cta" onclick="tryIt()" hidden>Check my problem</button>
-<footer class="band ink foot"><div class="in-w"><p>General legal awareness, not legal advice. Private platform, not affiliated with any government or Bar Council.</p><button onclick="showPage('builder')">Draft a complaint</button><button onclick="openAuth('signup');selectRole('lawyer')">Join as an advocate</button></div></footer>
+<footer class="band ink foot"><div class="in-w"><p>General legal awareness, not legal advice. Private platform, not affiliated with any government or Bar Council.</p><button onclick="location.href='/privacy.html'">Privacy</button><button onclick="location.href='/terms.html'">Terms</button><button onclick="showPage('builder')">Draft a complaint</button><button onclick="openAuth('signup');selectRole('lawyer')">Join as an advocate</button></div></footer>
 </div>
 
 <!-- ══════════ AUTH MODAL ══════════ -->
@@ -564,7 +567,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
     </div>
     <div id="auth-login" class="modal-form">
       <div><label class="modal-label" for="login-email">Email</label><input class="modal-input" id="login-email" type="email" placeholder="you@example.com"></div>
-      <div><label class="modal-label" for="login-password">Password</label><div style="position:relative"><input class="modal-input" id="login-password" type="password" placeholder="••••••••" style="padding-right:3rem"><button type="button" onclick="togglePwd('login-password',this)" aria-label="Show password" style="position:absolute;right:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;font-size:.72rem;color:var(--muted2);cursor:pointer">Show</button></div></div>
+      <div><label class="modal-label" for="login-password">Password</label><div style="position:relative"><input class="modal-input" id="login-password" type="password" placeholder="••••••••" style="padding-right:3rem"><button type="button" onclick="togglePwd('login-password',this)" aria-label="Show password" style="position:absolute;right:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;font-size:.72rem;color:var(--muted2);cursor:pointer">Show</button></div></div><button type="button" onclick="forgot()" style="background:none;border:0;text-decoration:underline;text-align:left">Forgot password?</button>
       <button class="modal-submit" onclick="doLogin()">Log in</button>
       <div class="modal-divider">or</div>
       <p style="font-size:.78rem;color:var(--muted);text-align:center">Don't have an account? <a href="#" onclick="switchTab('signup')" style="color:var(--gold)">Sign up free</a></p>
@@ -804,7 +807,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
       <button class="admin-tab" onclick="switchAdminTab('reviews',this)">Pending reviews</button>
       <button class="admin-tab" onclick="switchAdminTab('petitions',this)">All petitions</button>
     </div>
-    <div class="admin-panel" id="ap-leads"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Phone</th><th>Category</th><th>City</th><th>Date</th><th>Status</th><th>Advocate</th></tr></thead><tbody id="leads-tbody"></tbody></table></div></div>
+    <div class="admin-panel" id="ap-leads"><p id="funnel" style="margin-bottom:12px"></p><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Phone</th><th>Category</th><th>City</th><th>Date</th><th>Status</th><th>Advocate</th></tr></thead><tbody id="leads-tbody"></tbody></table></div></div>
     <div class="admin-panel" id="ap-users"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Action</th></tr></thead><tbody id="users-tbody"></tbody></table></div></div>
     <div class="admin-panel" id="ap-purchases"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Amount</th><th>Email</th><th>Status</th><th>Date</th></tr></thead><tbody id="purchases-tbody"></tbody></table></div></div>
     <!-- LAWYERS TAB -->
@@ -1401,6 +1404,7 @@ function act(label, run) {
   return b;
 }
 async function loadExtras() {
+  api('GET', '/admin/funnel').then(f => { document.getElementById('funnel').textContent = 'Problem checks: ' + f.checks + ' | Callback requests: ' + f.callbacks; }).catch(() => {});
   const date = d => d ? new Date(d).toLocaleDateString('en-IN') : '';
   try {
     const [l, u, p, a] = await Promise.all(['leads', 'users', 'purchases', 'lawyers'].map(x => api('GET', '/admin/' + x)));
@@ -1602,6 +1606,27 @@ function toggleMobileMenu() {
 
 // Sticky button appears once the input sheet is off screen
 new IntersectionObserver(([e]) => { document.getElementById('stick').hidden = e.isIntersecting; }).observe(document.querySelector('.sheet'));
+// Voice input, where the browser supports it
+function speak() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return showToast('Voice input is not supported in this browser.', 'error');
+  const r = new R(); r.lang = document.getElementById('lang').value;
+  r.onresult = e => { document.getElementById('story').value += ' ' + e.results[0][0].transcript; };
+  r.onerror = () => showToast('Could not hear you. Try again.', 'error');
+  r.start();
+}
+async function forgot() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) return showToast('Enter your email first.', 'error');
+  try { showToast((await api('POST', '/auth/forgot-password', { email })).message, 'success'); } catch (e) { showToast(e.message, 'error'); }
+}
+window.addEventListener('load', () => { if (location.hash.startsWith('#reset=')) document.getElementById('reset-box').hidden = false; });
+async function resetPassword() {
+  try {
+    showToast((await api('POST', '/auth/reset-password', { token: location.hash.slice(7), password: document.getElementById('new-pass').value })).message, 'success');
+    history.replaceState(null, '', location.pathname); document.getElementById('reset-box').hidden = true; openAuth('login');
+  } catch (e) { showToast(e.message, 'error'); }
+}
 // LANDING INTAKE
 function tryIt(text) {
   const t = document.getElementById('story');
@@ -1613,7 +1638,7 @@ const $id = i => document.getElementById(i);
 function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
 async function call(path, body) {
   const r = await fetch('/api/intake' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
-  const d = await r.json();
+  const d = r.status === 204 ? {} : await r.json();
   if (!r.ok) throw new Error(d.error || 'Request failed');
   return d;
 }
@@ -1623,6 +1648,7 @@ async function intake() {
   btn.disabled = true; btn.textContent = 'Checking...'; out.textContent = '';
   try {
     const d = await call('/classify', { story: box.value });
+    call('/event', { name: 'check' }).catch(() => {});
     if (d.urgent) { const u = el('div', 'This looks urgent. ', 'urgent'); const a = el('a', 'Call 112 now'); a.href = 'tel:112'; u.append(a); out.append(u); }
     out.append(el('p', d.confident ? 'Detected category:' : 'Which fits best?'));
     d.options.forEach(o => { const b = el('button', o.label, 'chip'); b.onclick = () => pickCat(o.key, o.label); out.append(b); });
@@ -1653,6 +1679,7 @@ async function sendLead() {
   try {
     const d = await call('/leads', { phone: $id('in-phone').value.trim(), category: inCat, city: $id('in-city').value.trim(), consent: $id('in-ok').checked });
     $id('lead-box').textContent = 'Request saved. We will call you soon.';
+    call('/event', { name: 'callback' }).catch(() => {});
   } catch (e) { showToast(e.message, 'error'); }
 }
 

@@ -5,6 +5,7 @@ const { v4: uuidv4 } = require('uuid');
 const multer = require('multer');
 const supabase = require('../utils/supabase');
 const { sendEmail } = require('../utils/email');
+const { sendText, siteUrl } = require('../utils/email');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -187,6 +188,33 @@ router.get('/me', auth, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch user' });
   }
+});
+
+// ── PASSWORD RESET ─────────────────────────────────────────────
+// Signing with the current hash makes each link single use. No table needed.
+const resetKey = u => process.env.JWT_SECRET + u.password_hash;
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const email = String((req.body || {}).email || '').trim().toLowerCase();
+    const { data: u } = await supabase.from('users').select('id, email, password_hash').eq('email', email).single();
+    if (u && siteUrl()) {
+      const token = jwt.sign({ id: u.id }, resetKey(u), { expiresIn: '30m' });
+      await sendText(u.email, 'Reset your Nyaya AI password', `This link works for 30 minutes:\n${siteUrl()}/#reset=${token}`);
+    }
+  } catch (err) { console.error('Reset request failed:', err.message); }
+  res.json({ message: 'If that email is registered, a reset link was sent.' });
+});
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!password || String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    const id = (jwt.decode(String(token)) || {}).id;
+    const { data: u } = await supabase.from('users').select('id, password_hash').eq('id', id).single();
+    jwt.verify(String(token), resetKey(u));
+    const { error } = await supabase.from('users').update({ password_hash: await bcrypt.hash(String(password), 10) }).eq('id', u.id);
+    if (error) throw error;
+    res.json({ message: 'Password changed. Log in now.' });
+  } catch (err) { res.status(400).json({ error: 'This link is invalid or expired.' }); }
 });
 
 // ── CHANGE PASSWORD ────────────────────────────────────────────

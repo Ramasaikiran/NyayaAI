@@ -1,3 +1,4 @@
+const { sendText, siteUrl } = require('../utils/email');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const supabase = require('../utils/supabase');
@@ -6,6 +7,14 @@ const { classify, loadLexicon, LABELS } = require('../utils/classifier');
 const router = express.Router();
 const leadLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: { error: 'Too many requests. Try again later.' } });
 const PHONE = /^[6-9]\d{9}$/;
+
+// Anonymous counts only: no story, phone or IP is stored.
+router.post('/event', async (req, res) => {
+  const name = (req.body || {}).name;
+  if (!['check', 'callback'].includes(name)) return res.sendStatus(400);
+  await supabase.from('events').insert({ name });
+  res.sendStatus(204);
+});
 
 // Classify a story. Stateless: the story text is never stored or logged.
 router.post('/classify', async (req, res) => {
@@ -25,6 +34,7 @@ router.post('/leads', leadLimiter, async (req, res) => {
     language: ['en', 'hi', 'te'].includes(language) ? language : null, consent: true, consent_text_version: 'v1', source: 'intake'
   });
   if (error) return res.status(/Too many/.test(error.message) ? 429 : 500).json({ error: /Too many/.test(error.message) ? 'Too many requests for this number.' : 'Could not save. Try again.' });
+  await sendText(process.env.ADMIN_EMAIL, 'New callback lead', `Category: ${LABELS[category] || 'not set'}. Open the admin panel: ${siteUrl()}`);
   res.status(201).json({ message: 'Saved. We will call you soon.' });
 });
 

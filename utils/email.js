@@ -95,4 +95,12 @@ async function sendEmail(to, templateName, data) {
   }
 }
 
-module.exports = { sendEmail };
+// Plain text mail. Skips quietly when mail is not configured.
+async function sendText(to, subject, text) {
+  if (!to || !process.env.EMAIL_HOST) return;
+  try { await transporter.sendMail({ from: process.env.EMAIL_FROM, to, subject, text }); }
+  catch (err) { console.error('Email failed:', err.message); }
+}
+const siteUrl = () => (process.env.FRONTEND_URL || '').split(',')[0].trim();
+
+module.exports = { sendEmail, sendText, siteUrl };

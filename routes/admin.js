@@ -1,3 +1,4 @@
+const { sendText, siteUrl } = require('../utils/email');
 const express = require('express');
 const supabase = require('../utils/supabase');
 const { sendEmail } = require('../utils/email');
@@ -332,8 +333,19 @@ router.post('/leads/:id/assign', async (req, res) => {
     }
     const { error } = await supabase.from('leads').update({ lawyer_id: lawyerId, assigned_at: lawyerId ? new Date().toISOString() : null }).eq('id', req.params.id);
     if (error) throw error;
+    if (lawyerId) {
+      const { data: w } = await supabase.from('lawyers').select('user_id').eq('id', lawyerId).single();
+      const { data: u } = w ? await supabase.from('users').select('email').eq('id', w.user_id).single() : {};
+      if (u) await sendText(u.email, 'New lead assigned to you', `Log in to see it: ${siteUrl()}`);
+    }
     res.json({ message: lawyerId ? 'Lead assigned' : 'Lead unassigned' });
   } catch (err) { res.status(500).json({ error: 'Failed to assign lead' }); }
+});
+
+router.get('/funnel', async (req, res) => {
+  const count = name => supabase.from('events').select('id', { count: 'exact', head: true }).eq('name', name);
+  const [a, b] = await Promise.all([count('check'), count('callback')]);
+  res.json({ checks: a.count || 0, callbacks: b.count || 0 });
 });
 
 // ── PAYMENTS ──
