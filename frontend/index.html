@@ -924,6 +924,25 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
   transform: scale(1) translateY(0);
 }
 
+
+/* LANDING v2 */
+#page-landing{--ink:#14213d;--paper:#f7f8fa;--line:#d5dae3;--seal:#9b2c1f;background:var(--paper);color:var(--ink);padding-top:64px}
+#page-landing .wrap{max-width:720px;margin:0 auto;padding:3rem 1.25rem}
+#page-landing h1{font:700 clamp(2.2rem,8vw,3.6rem)/1.08 'Cormorant Garamond',serif;margin-bottom:.75rem}
+#page-landing h2{font:700 1.8rem/1.15 'Cormorant Garamond',serif;margin-bottom:1rem}
+#page-landing textarea,#page-landing .in{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:.8rem}
+#page-landing textarea{border:2px solid var(--ink);margin-top:1.5rem;resize:vertical}
+#page-landing .go{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:.8rem 1.4rem;font-weight:600;margin-top:.75rem}
+#page-landing .alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+#page-landing .chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:.35rem .8rem;margin:.5rem .35rem 0 0;color:var(--ink)}
+#page-landing #in-out{margin-top:1.25rem}
+#page-landing .urgent{border-left:4px solid var(--seal);background:#fff;padding:.8rem 1rem;margin-bottom:1rem}
+#page-landing ol{padding-left:1.25rem}
+#page-landing li{padding:.7rem 0;border-bottom:1px solid var(--line)}
+#page-landing small{display:block;color:#566078;margin-top:.5rem}
+#page-landing footer{background:var(--ink);color:#dfe3ec;font-size:.85rem}
+#page-landing footer .wrap{padding:2rem 1.25rem}
+#page-landing footer button{background:none;border:0;color:#fff;text-decoration:underline;margin-top:.75rem;padding:0}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
@@ -935,14 +954,13 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 <nav id="nav" role="navigation" aria-label="Main">
   <div class="nav-logo" onclick="showPage('landing')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:20px;height:20px;color:var(--gold);display:inline-block;vertical-align:middle;margin-right:6px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-7.5 0M12 3a3.75 3.75 0 1 0 7.5 0M4.5 19.5h15" /></svg><em>Nyaya</em> AI</div>
   <div class="nav-links" id="nav-links">
-    <a href="#features" onclick="navTo(event,'#features')">Features</a>
-    <a href="#pricing" onclick="navTo(event,'#pricing')">Pricing</a>
-    <a href="#cases" onclick="navTo(event,'#cases')">Case types</a>
-    <a href="#howitworks" onclick="navTo(event,'#howitworks')">How it works</a>
+    <a href="#describe" onclick="navTo(event,'#describe')">Get help</a>
+    <a href="#rights" onclick="navTo(event,'#rights')">Arrest rights</a>
+    <a href="#draft" onclick="navTo(event,'#draft')">Draft petition</a>
   </div>
   <div class="nav-actions" id="nav-actions">
     <button class="nav-btn" onclick="openAuth('login')">Log in</button>
-    <button class="nav-btn nav-btn-gold" onclick="openAuth('signup')">Start free</button>
+    <button class="nav-btn nav-btn-gold" onclick="openAuth('signup')">Sign up</button>
   </div>
   <div id="nav-user-area" style="display:none" class="nav-user">
     <div class="nav-avatar" id="nav-avatar">?</div>
@@ -956,262 +974,35 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 <!-- ══════════ LANDING PAGE ══════════ -->
 <div id="main-content" role="main">
 <div id="page-landing" class="page active">
-
-  <div class="hero">
-    <canvas id="hero-canvas" class="hero-canvas"></canvas>
-    <div class="hero-eyebrow">Every citizen deserves a case file, not just a complaint</div>
-    <div class="hero-scale-icon" style="font-weight: 800; color: var(--gold);">NYAYA</div>
-    <h1 class="hero-title">Legal rights for<br><em>every Indian.</em></h1>
-    <p class="hero-sub">AI-powered petition drafting with built-in safeguards, limitation calculators, jurisdiction guidance — and real lawyer review when you need it.</p>
-    <div class="hero-stats">
-      <div class="hero-stat"><div class="hero-stat-num">12</div><div class="hero-stat-label">Case types</div></div>
-      <div class="hero-stat"><div class="hero-stat-num">11</div><div class="hero-stat-label">Safety checks</div></div>
-      <div class="hero-stat"><div class="hero-stat-num">BNS</div><div class="hero-stat-label">2023 updated</div></div>
-    </div>
-    <div class="hero-actions">
-      <button class="btn-hero-primary" onclick="openAuth('signup')">Draft your petition free</button>
-      <button class="btn-hero-secondary" onclick="showPage('builder')">Try without signing up</button>
-    </div>
-  </div>
-
-  <div class="safeguards-bar">
-    <div class="safeguards-inner">
-      <span class="safeguard-item green">Limitation period calculator</span>
-      <span class="safeguard-item green">Jurisdiction auto-selector</span>
-      <span class="safeguard-item amber">Perjury risk warnings</span>
-      <span class="safeguard-item amber">Case strength scoring</span>
-      <span class="safeguard-item green">BNS / BNSS 2023 updated</span>
-      <span class="safeguard-item amber">Criminal case screening</span>
-      <span class="safeguard-item green">DPDP Act 2023 compliant</span>
-      <span class="safeguard-item blue">Real lawyer review</span>
-      <span class="safeguard-item green">Limitation period calculator</span>
-      <span class="safeguard-item green">Jurisdiction auto-selector</span>
-      <span class="safeguard-item amber">Perjury risk warnings</span>
-      <span class="safeguard-item amber">Case strength scoring</span>
-      <span class="safeguard-item green">BNS / BNSS 2023 updated</span>
-      <span class="safeguard-item amber">Criminal case screening</span>
-      <span class="safeguard-item green">DPDP Act 2023 compliant</span>
-      <span class="safeguard-item blue">Real lawyer review</span>
-    </div>
-  </div>
-
-  <div class="section" id="features">
-    <div class="section-eyebrow">What makes this different</div>
-    <h2 class="section-title">Built with safeguards<br>most apps skip.</h2>
-    <p class="section-sub">Every feature here exists because we found a way a user could get hurt without it.</p>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--gold);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Limitation period calculator</div>
-        <div class="feature-desc">Enter your incident date. Get exact days remaining. Red alert if you're near or past the deadline — before you waste time drafting.</div>
-        <span class="feature-tag tag-green">Prevents missed deadlines</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--gold);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Jurisdiction auto-selector</div>
-        <div class="feature-desc">State + district + claim amount → we tell you exactly which court. Consumer complaint at ₹45k goes to District Forum, not State Commission.</div>
-        <span class="feature-tag tag-green">Prevents wrong court filing</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--gold);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Case strength scoring</div>
-        <div class="feature-desc">1–10 score with specific items: what evidence you have, what's missing, what could get your case thrown out before the first hearing.</div>
-        <span class="feature-tag tag-amber">Sets realistic expectations</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--red);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286Zm0 13.036h.008v.008H12v-.008Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Perjury warning</div>
-        <div class="feature-desc">The verification clause is a legal oath. We flag this explicitly — Section 193 BNS, up to 7 years. Not in a footer. In your face before you sign.</div>
-        <span class="feature-tag tag-red">Prevents criminal liability</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--amber);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.008v.008H12v-.008Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Criminal case screening</div>
-        <div class="feature-desc">Police, cheque bounce, DV, cyber crime — extra gate with Sections 182 & 211 BNS warnings. False criminal complaints carry up to 7 years.</div>
-        <span class="feature-tag tag-red">Prevents counter-charges</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--blue);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.5 1.5 0 0 0 2.122 0l4.318-4.318a1.5 1.5 0 0 0 0-2.122L10.12 3.659A1.5 1.5 0 0 0 9.568 3Z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Section confidence tags</div>
-        <div class="feature-desc">Every cited law section tagged: High confidence / Verify / Consult lawyer. You know which parts to double-check before filing.</div>
-        <span class="feature-tag tag-amber">Prevents wrong sections</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--green);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286Z" />
-          </svg>
-        </div>
-        <div class="feature-title">DPDP Act 2023 compliance</div>
-        <div class="feature-desc">Your case details — domestic violence, fraud, medical — are stored securely under your account, only for drafting and lawyer review. No selling, no sharing.</div>
-        <span class="feature-tag tag-blue">Privacy protected</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--gold);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-.778.099-1.533.284-2.253" />
-          </svg>
-        </div>
-        <div class="feature-title">Real lawyer review</div>
-        <div class="feature-desc">Bar Council-registered advocates review your draft, correct errors, and return certified versions in 24–48 hours. Starting ₹299.</div>
-        <span class="feature-tag tag-blue">Human verification layer</span>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:28px;height:28px;color:var(--gold);">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
-          </svg>
-        </div>
-        <div class="feature-title">Save & resume</div>
-        <div class="feature-desc">Sign in to save your petitions. Come back, download again, track lawyer review status. Nothing gets lost mid-draft.</div>
-        <span class="feature-tag tag-green">Persistent access</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="hiw-section" id="howitworks">
-    <div class="hiw-inner">
-      <div class="section-eyebrow" style="max-width:1000px;margin:0 auto">How it works</div>
-      <h2 class="section-title" style="max-width:1000px;margin:.5rem auto 0">From incident to court-ready<br>draft in under 10 minutes.</h2>
-      <div class="hiw-steps">
-        <div class="hiw-step"><div class="hiw-num">1</div><div class="hiw-title">Pass the safety gate</div><div class="hiw-desc">5 acknowledgements before you proceed. No blind trust, no surprises later.</div></div>
-        <div class="hiw-step"><div class="hiw-num">2</div><div class="hiw-title">Select case & check deadline</div><div class="hiw-desc">12 case types. Instant limitation period check. Jurisdiction determined automatically.</div></div>
-        <div class="hiw-step"><div class="hiw-num">3</div><div class="hiw-title">Enter parties & facts</div><div class="hiw-desc">Complainant, opposite party, what happened, what you want. AI never invents missing facts.</div></div>
-        <div class="hiw-step"><div class="hiw-num">4</div><div class="hiw-title">Download or get lawyer review</div><div class="hiw-desc">Download free draft or pay ₹299–999 for advocate review and certification.</div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="cases-section" id="cases">
-    <div class="section-eyebrow">Twelve case types, one starting point</div>
-    <h2 class="section-title">Whatever happened to you,<br>there's a petition for it.</h2>
-    <div class="cases-grid">
-      <div class="case-pill" onclick="showPage('builder')">Consumer complaint<span>Product / service deficiency</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Cheque bounce<span>Section 143 BNS / NI Act</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Police complaint / FIR<span>Fraud, theft, assault</span></div>
-      <div class="case-pill" onclick="showPage('builder')">RTI application<span>Right to Information Act</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Labour / employment<span>Wrongful termination</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Civil suit<span>Breach of contract, debt</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Domestic violence<span>DV Act 2005</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Cyber crime<span>Online fraud, hacking</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Property dispute<span>Encroachment, title</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Medical negligence<span>Hospital / doctor</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Maintenance / alimony<span>Section 125 BNSS</span></div>
-      <div class="case-pill" onclick="showPage('builder')">Noise / nuisance<span>Section 163 BNSS</span></div>
-    </div>
-  </div>
-
-  <div class="diff-section">
-    <div class="diff-inner">
-      <div class="section-eyebrow">Nyaya AI compared</div>
-      <h2 class="section-title">What most legal AI apps<br>don't bother building.</h2>
-      <table class="diff-table">
-        <tr><th>Safeguard</th><th>Other legal AI tools</th><th>Nyaya AI</th></tr>
-        <tr><td>Limitation period calculator</td><td class="cross">No — user must know deadline</td><td class="check">Yes — auto-calculated with alert</td></tr>
-        <tr><td>Jurisdiction guidance</td><td class="cross">No — user picks court manually</td><td class="check">Yes — auto-determined by state/amount</td></tr>
-        <tr><td>Criminal case screening</td><td class="cross">No — no warning for false complaints</td><td class="check">Yes — sec 182/211 BNS gate</td></tr>
-        <tr><td>Perjury warning</td><td class="cross">No — fine print at best</td><td class="check">Yes — full-screen red alert</td></tr>
-        <tr><td>AI hallucination control</td><td class="cross">No — aI invents missing facts</td><td class="check">Yes — [TO BE FILLED] tags</td></tr>
-        <tr><td>Section confidence scoring</td><td class="cross">No — no reliability signal</td><td class="check">Yes — high / Verify / Consult tags</td></tr>
-        <tr><td>Data privacy (DPDP 2023)</td><td class="cross">No — data often sold to third parties</td><td class="check">Yes — stored only for your drafting and review, never sold</td></tr>
-        <tr><td>Lawyer review</td><td class="cross">No — referral only, no draft review</td><td class="check">Yes — draft reviewed & certified ₹299+</td></tr>
-      </table>
-    </div>
-  </div>
-
-  <div class="pricing-section" id="pricing">
-    <div class="section-eyebrow">What it costs</div>
-    <h2 class="section-title">Start free. Upgrade<br>when you need certainty.</h2>
-    <div class="pricing-grid">
-      <div class="pricing-card">
-        <div class="pricing-label">Free</div>
-        <div class="pricing-price">₹0</div>
-        <div class="pricing-period">Always free</div>
-        <ul class="pricing-features">
-          <li>Unlimited draft petitions</li>
-          <li>All 12 case types</li>
-          <li>Limitation period calculator</li>
-          <li>Jurisdiction auto-selector</li>
-          <li>Case strength scoring</li>
-          <li>Download as .txt</li>
-        </ul>
-        <button class="pricing-btn" onclick="openAuth('signup')">Get started free</button>
-      </div>
-      <div class="pricing-card featured">
-        <div class="pricing-featured-badge">Most people choose this one</div>
-        <div class="pricing-label">Standard review</div>
-        <div class="pricing-price">₹599</div>
-        <div class="pricing-period">per petition review</div>
-        <ul class="pricing-features">
-          <li>Everything in Free</li>
-          <li>Bar Council advocate review</li>
-          <li>Draft corrections with notes</li>
-          <li>15-minute strategy call</li>
-          <li>24–48 hour turnaround</li>
-          <li>Certified corrected draft</li>
-        </ul>
-        <button class="pricing-btn" onclick="showPage('builder')">Draft & request review</button>
-      </div>
-      <div class="pricing-card">
-        <div class="pricing-label">Premium</div>
-        <div class="pricing-price">₹999</div>
-        <div class="pricing-period">per petition review</div>
-        <ul class="pricing-features">
-          <li>Everything in Standard</li>
-          <li>Full representation consultation</li>
-          <li>Court hearing preparation</li>
-          <li>30-minute video call</li>
-          <li>Priority 12-hour turnaround</li>
-          <li>Follow-up Q&A included</li>
-        </ul>
-        <button class="pricing-btn" onclick="showPage('builder')">Get premium review</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <div class="nav-logo" style="margin-bottom:.5rem;"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:20px;height:20px;color:var(--gold);display:inline-block;vertical-align:middle;margin-right:6px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-7.5 0M12 3a3.75 3.75 0 1 0 7.5 0M4.5 19.5h15" /></svg><em>Nyaya</em> AI</div>
-          <p>Legal rights for every Indian citizen. AI-powered petition drafting with real safeguards and real lawyers. Built on BNS/BNSS 2023.</p>
-        </div>
-        <div class="footer-col"><h4>Product</h4><a href="#" onclick="showPage('builder')">Draft petition</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#cases">Case types</a></div>
-        <div class="footer-col"><h4>Legal</h4><a href="#">Privacy policy</a><a href="#">Terms of use</a><a href="#">Disclaimer</a><a href="#">DPDP compliance</a></div>
-        <div class="footer-col"><h4>Contact</h4><a href="#"><span class="__cf_email__" data-cfemail="2149444d4d4e614f5840584040480f484f">[email&#160;protected]</span></a><a href="#">For lawyers</a><a href="#">For NGOs</a><a href="#">Partner with us</a></div>
-      </div>
-      <div class="footer-bottom">
-        <div class="footer-legal">Nyaya AI generates legal drafts for awareness purposes only. This does not constitute legal advice. All sections should be verified before filing. Laws cited: BNS 2023, BNSS 2023, applicable Indian statutes. Legal DB last verified: March 2026.</div>
-        <div class="footer-copy">© 2026 Nyaya AI · Made in India</div>
-      </div>
-    </div>
-  </footer>
+  <section class="wrap" id="describe">
+    <h1>Tell us what happened.</h1>
+    <p>We find the legal category and listed advocates. English, हिंदी or తెలుగు.</p>
+    <label for="story" style="position:absolute;left:-999px">Your problem</label>
+    <textarea id="story" rows="4" maxlength="2000" placeholder="Example: My cheque bounced. The buyer is not paying."></textarea>
+    <button class="go" onclick="intake()">Check my problem</button>
+    <small>Your story is not stored. Emergency? Call 112.</small>
+    <div id="in-out" aria-live="polite"></div>
+  </section>
+  <section class="wrap" id="rights">
+    <h2>If someone is arrested</h2>
+    <ol>
+      <li>Police must state the grounds of arrest. (BNSS 47)</li>
+      <li>A relative or friend must be informed. (BNSS 48)</li>
+      <li>You may meet an advocate during questioning. (BNSS 38)</li>
+      <li>A medical examination is required. (BNSS 53)</li>
+      <li>A Magistrate must be reached within 24 hours, excluding travel. (BNSS 58)</li>
+    </ol>
+    <small>Free legal aid helpline: 15100.</small>
+  </section>
+  <section class="wrap" id="draft">
+    <h2>Need a written complaint?</h2>
+    <p>Build a draft step by step. Verify it before filing.</p>
+    <button class="go" onclick="showPage('builder')">Draft a petition</button>
+  </section>
+  <footer><div class="wrap">
+    <p>Nyaya AI gives general legal awareness, not legal advice. It is a private platform, not affiliated with any government or Bar Council.</p>
+    <button onclick="openAuth('signup');selectRole('lawyer')">Advocates: register here</button>
+  </div></footer>
 </div>
 
 <!-- ══════════ AUTH MODAL ══════════ -->
@@ -2500,9 +2291,9 @@ async function viewLawyerDocs(lawyerId) {
       '<p><strong>State Bar:</strong> ' + l.state_bar + '</p>' +
       '<p><strong>BCI Verify:</strong> <a href="https://www.barcouncilofindia.org" target="_blank" style="color:var(--gold)">Search on BCI portal</a></p>' +
       '<hr style="margin:1.5rem 0">' +
-      (l.id_card_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Bar Council ID Card</h3><img src="' + l.id_card_signed_url + '" alt="Bar Council ID card uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:4px
-      (l.enrolment_cert_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Enrolment Certificate</h3><img src="' + l.enrolment_cert_signed_url + '" alt="Bar enrolment certificate uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:4px
-      (l.govt_id_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Government ID</h3><img src="' + l.govt_id_signed_url + '" alt="Government ID uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:4px
+      (l.id_card_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Bar Council ID Card</h3><img src="' + l.id_card_signed_url + '" alt="Bar Council ID card uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:4px"></div>' : '') +
+      (l.enrolment_cert_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Enrolment Certificate</h3><img src="' + l.enrolment_cert_signed_url + '" alt="Bar enrolment certificate uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:4px"></div>' : '') +
+      (l.govt_id_signed_url ? '<div style="margin-bottom:1.5rem"><h3>Government ID</h3><img src="' + l.govt_id_signed_url + '" alt="Government ID uploaded by ' + l.name + '" style="max-width:100%;border:1px solid #ddd;border-radius:4px"></div>' : '') +
       '</div>';
     var w = window.open('', '_blank');
     w.document.write(html);
@@ -2726,6 +2517,49 @@ function initSpotlightHover() {
       card.style.setProperty('--mouse-y', `${y}px`);
     });
   });
+}
+
+// LANDING INTAKE
+let inCat = null;
+const $id = i => document.getElementById(i);
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+async function call(path, body) {
+  const r = await fetch('/api/intake' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+async function intake() {
+  const out = $id('in-out'); out.textContent = 'Checking...';
+  try {
+    const d = await call('/classify', { story: $id('story').value });
+    out.textContent = '';
+    if (d.urgent) out.append(el('div', 'This looks urgent. Call 112. Free legal aid: 15100.', 'urgent'));
+    out.append(el('strong', d.confident ? 'Detected category:' : 'Which fits best?'), document.createElement('br'));
+    d.options.forEach(o => { const b = el('button', o.label, 'chip'); b.onclick = () => pickCat(o.key, o.label); out.append(b); });
+    const next = document.createElement('div'); next.id = 'in-next'; out.append(next);
+    if (d.confident) pickCat(d.category, d.options[0].label);
+  } catch (e) { out.textContent = 'Could not check right now. Try again.'; }
+}
+function pickCat(key, label) {
+  inCat = key;
+  const n = $id('in-next');
+  n.innerHTML = '<p style="margin:1rem 0 .5rem"><strong id="cat-name"></strong></p><input class="in" id="in-city" aria-label="City" placeholder="City (optional)"><button class="go" onclick="findLawyers()">Show advocates</button><div id="law-list"></div><p style="margin:1.25rem 0 .5rem">Or request a call back.</p><input class="in" id="in-phone" type="tel" aria-label="Mobile number" placeholder="10-digit mobile"><label style="display:block;margin-top:.5rem"><input type="checkbox" id="in-ok"> I agree to be contacted.</label><button class="go alt" onclick="sendLead()">Request call</button>';
+  $id('cat-name').textContent = 'Category: ' + label;
+}
+async function findLawyers() {
+  const list = $id('law-list'); list.textContent = 'Loading...';
+  try {
+    const d = await call('/lawyers?category=' + inCat + '&city=' + encodeURIComponent($id('in-city').value.trim()));
+    list.textContent = d.lawyers.length ? '' : 'No listed advocates yet. Request a call below.';
+    d.lawyers.forEach(l => list.append(el('p', [l.name, l.specialisation, l.state_bar, l.mode].filter(Boolean).join(', '), 'urgent')));
+  } catch (e) { list.textContent = 'Could not load advocates.'; }
+}
+async function sendLead() {
+  try {
+    const d = await call('/leads', { phone: $id('in-phone').value.trim(), category: inCat, city: $id('in-city').value.trim(), consent: $id('in-ok').checked });
+    showToast(d.message, 'success');
+  } catch (e) { showToast(e.message, 'error'); }
 }
 
 // ── INIT ──────────────────────────────────────────────────────
