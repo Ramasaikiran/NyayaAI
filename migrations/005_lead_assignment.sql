@@ -1,0 +1,4 @@
+ALTER TABLE leads
+  ADD COLUMN IF NOT EXISTS lawyer_id UUID REFERENCES lawyers(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS assigned_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS idx_leads_lawyer ON leads(lawyer_id);

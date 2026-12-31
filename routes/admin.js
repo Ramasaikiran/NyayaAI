@@ -323,6 +323,19 @@ router.post('/leads/:id/status', async (req, res) => {
   res.json({ message: 'Lead updated' });
 });
 
+router.post('/leads/:id/assign', async (req, res) => {
+  try {
+    const lawyerId = (req.body || {}).lawyer_id || null;
+    if (lawyerId) {
+      const { data } = await supabase.from('lawyers').select('status').eq('id', lawyerId).single();
+      if (!data || data.status !== 'verified') return res.status(400).json({ error: 'Pick a verified advocate.' });
+    }
+    const { error } = await supabase.from('leads').update({ lawyer_id: lawyerId, assigned_at: lawyerId ? new Date().toISOString() : null }).eq('id', req.params.id);
+    if (error) throw error;
+    res.json({ message: lawyerId ? 'Lead assigned' : 'Lead unassigned' });
+  } catch (err) { res.status(500).json({ error: 'Failed to assign lead' }); }
+});
+
 // ── PAYMENTS ──
 router.get('/purchases', async (req, res) => {
   const { data, error } = await supabase.from('purchases')

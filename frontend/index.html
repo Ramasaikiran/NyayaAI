@@ -804,7 +804,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
       <button class="admin-tab" onclick="switchAdminTab('reviews',this)">Pending reviews</button>
       <button class="admin-tab" onclick="switchAdminTab('petitions',this)">All petitions</button>
     </div>
-    <div class="admin-panel" id="ap-leads"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Phone</th><th>Category</th><th>City</th><th>Date</th><th>Status</th></tr></thead><tbody id="leads-tbody"></tbody></table></div></div>
+    <div class="admin-panel" id="ap-leads"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Phone</th><th>Category</th><th>City</th><th>Date</th><th>Status</th><th>Advocate</th></tr></thead><tbody id="leads-tbody"></tbody></table></div></div>
     <div class="admin-panel" id="ap-users"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Action</th></tr></thead><tbody id="users-tbody"></tbody></table></div></div>
     <div class="admin-panel" id="ap-purchases"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Amount</th><th>Email</th><th>Status</th><th>Date</th></tr></thead><tbody id="purchases-tbody"></tbody></table></div></div>
     <!-- LAWYERS TAB -->
@@ -858,6 +858,8 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
       <div class="admin-stat"><div class="admin-stat-num" id="lw-earnings">₹0</div><div class="admin-stat-label">Earnings</div></div>
     </div>
     <div class="btn-row" style="margin:0 0 2rem"><button class="btn btn-gold" disabled>Pro plan, coming soon</button></div>
+    <div class="dash-section-title">ASSIGNED LEADS</div>
+    <div class="tbl-wrap" style="margin-bottom:2rem"><table class="admin-table"><thead><tr><th>Phone</th><th>Category</th><th>City</th><th>Status</th></tr></thead><tbody id="lw-leads"></tbody></table></div>
     <div class="dash-section-title">ASSIGNED REVIEWS</div>
     <div id="lawyer-reviews-list"></div>
   </div>
@@ -1321,6 +1323,7 @@ async function loadPetitionDraft(petitionId) {
 
 // ── LAWYER DASHBOARD ─────────────────────────────────────────
 async function loadLawyerDash() {
+  loadMyLeads();
   if (!currentUser || currentUser.role !== 'lawyer') { showPage('landing'); return; }
   try {
     var [profRes, revRes, notifRes] = await Promise.all([
@@ -1400,18 +1403,36 @@ function act(label, run) {
 async function loadExtras() {
   const date = d => d ? new Date(d).toLocaleDateString('en-IN') : '';
   try {
-    const [l, u, p] = await Promise.all(['leads', 'users', 'purchases'].map(x => api('GET', '/admin/' + x)));
+    const [l, u, p, a] = await Promise.all(['leads', 'users', 'purchases', 'lawyers'].map(x => api('GET', '/admin/' + x)));
+    const a_list = a.lawyers.filter(w => w.status === 'verified');
     fill('leads-tbody', l.leads.map(x => {
       const sel = document.createElement('select');
       ['new', 'contacted', 'converted', 'closed'].forEach(o => sel.add(new Option(o, o, false, o === x.status)));
       sel.onchange = async () => { try { showToast((await api('POST', '/admin/leads/' + x.id + '/status', { status: sel.value })).message, 'success'); } catch (e) { showToast(e.message, 'error'); } };
       const a = document.createElement('a'); a.href = 'tel:' + x.phone; a.textContent = x.phone;
-      return [a, x.category, x.city, date(x.created_at), sel];
+      const who = document.createElement('select');
+      who.add(new Option('Unassigned', ''));
+      a_list.forEach(w => who.add(new Option(w.name, w.id, false, w.id === x.lawyer_id)));
+      who.onchange = async () => { try { showToast((await api('POST', '/admin/leads/' + x.id + '/assign', { lawyer_id: who.value })).message, 'success'); } catch (e) { showToast(e.message, 'error'); } };
+      return [a, x.category, x.city, date(x.created_at), sel, who];
     }));
     fill('users-tbody', u.users.map(x => [[x.fname, x.lname].filter(Boolean).join(' '), x.email, x.phone, x.role,
       x.role === 'admin' ? '' : act(x.is_active ? 'Suspend' : 'Reactivate', () => api('POST', '/admin/users/' + x.id + '/toggle'))]));
     fill('purchases-tbody', p.purchases.map(x => [x.product, '₹' + x.amount, x.user && x.user.email, x.status, date(x.paid_at || x.created_at)]));
   } catch (e) { showToast('Failed to load: ' + e.message, 'error'); }
+}
+async function loadMyLeads() {
+  try {
+    const d = await api('GET', '/lawyer/leads');
+    fill('lw-leads', d.leads.map(x => {
+      const a = document.createElement('a'); a.href = 'tel:' + x.phone; a.textContent = x.phone;
+      const sel = document.createElement('select');
+      if (x.status === 'new') sel.add(new Option('new', 'new'));
+      ['contacted', 'converted', 'closed'].forEach(o => sel.add(new Option(o, o, false, o === x.status)));
+      sel.onchange = async () => { try { showToast((await api('POST', '/lawyer/leads/' + x.id + '/status', { status: sel.value })).message, 'success'); } catch (e) { showToast(e.message, 'error'); } };
+      return [a, x.category, x.city, sel];
+    }));
+  } catch (e) { showToast('Could not load leads.', 'error'); }
 }
 async function loadAdmin() {
   if (!currentUser || currentUser.role !== 'admin') { showPage('landing'); return; }
@@ -1615,7 +1636,7 @@ function pickCat(key, label) {
   inCat = key;
   $id('in-next').innerHTML = '<p style="margin:16px 0 8px"><strong id="cat-name"></strong></p>'
     + '<div id="lead-box"><input class="in" id="in-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" aria-label="Mobile number" placeholder="10 digit mobile number">'
-    + '<label style="display:block;margin:8px 0"><input type="checkbox" id="in-ok"> I agree to be contacted.</label>'
+    + '<label style="display:block;margin:8px 0"><input type="checkbox" id="in-ok"> I agree to be contacted by Nyaya AI or an advocate.</label>'
     + '<button class="cta" onclick="sendLead()">Request a call back</button></div>'
     + '<input class="in" id="in-city" aria-label="City" placeholder="City (optional)" style="margin-top:24px"><button class="cta alt" onclick="findLawyers()">Show advocates</button><div id="law-list"></div>';
   $id('cat-name').textContent = label + ': get a call about it';

@@ -4,6 +4,33 @@ const { auth, requireLawyer } = require('../middleware/auth');
 
 const router = express.Router();
 
+// ── ASSIGNED LEADS (verified advocates, own leads only) ──
+async function verifiedId(userId) {
+  const { data } = await supabase.from('lawyers').select('id, status').eq('user_id', userId).single();
+  return data && data.status === 'verified' ? data.id : null;
+}
+router.get('/leads', auth, requireLawyer, async (req, res) => {
+  try {
+    const id = await verifiedId(req.user.id);
+    if (!id) return res.json({ leads: [] });
+    const { data, error } = await supabase.from('leads').select('id, phone, category, city, status, assigned_at')
+      .eq('lawyer_id', id).order('assigned_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    res.json({ leads: data });
+  } catch (err) { res.status(500).json({ error: 'Failed to fetch leads' }); }
+});
+router.post('/leads/:id/status', auth, requireLawyer, async (req, res) => {
+  try {
+    const { status } = req.body || {};
+    const id = await verifiedId(req.user.id);
+    if (!id || !['contacted', 'converted', 'closed'].includes(status)) return res.status(400).json({ error: 'Not allowed' });
+    const { data, error } = await supabase.from('leads').update({ status }).eq('id', req.params.id).eq('lawyer_id', id).select('id');
+    if (error) throw error;
+    if (!data.length) return res.status(404).json({ error: 'Lead not found' });
+    res.json({ message: 'Lead updated' });
+  } catch (err) { res.status(500).json({ error: 'Failed to update lead' }); }
+});
+
 // ── GET LAWYER PROFILE + STATS ────────────────────────────────
 router.get('/profile', auth, requireLawyer, async (req, res) => {
   try {
