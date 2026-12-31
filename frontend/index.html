@@ -797,10 +797,16 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
       
     </div>
     <div class="admin-tabs">
+      <button class="admin-tab" onclick="switchAdminTab('leads',this)">Callback leads</button>
+      <button class="admin-tab" onclick="switchAdminTab('users',this)">Users</button>
+      <button class="admin-tab" onclick="switchAdminTab('purchases',this)">Payments</button>
       <button class="admin-tab active" onclick="switchAdminTab('lawyers',this)">Lawyer management</button>
       <button class="admin-tab" onclick="switchAdminTab('reviews',this)">Pending reviews</button>
       <button class="admin-tab" onclick="switchAdminTab('petitions',this)">All petitions</button>
     </div>
+    <div class="admin-panel" id="ap-leads"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Phone</th><th>Category</th><th>City</th><th>Date</th><th>Status</th></tr></thead><tbody id="leads-tbody"></tbody></table></div></div>
+    <div class="admin-panel" id="ap-users"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Action</th></tr></thead><tbody id="users-tbody"></tbody></table></div></div>
+    <div class="admin-panel" id="ap-purchases"><div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Amount</th><th>Email</th><th>Status</th><th>Date</th></tr></thead><tbody id="purchases-tbody"></tbody></table></div></div>
     <!-- LAWYERS TAB -->
     <div class="admin-panel active" id="ap-lawyers">
       <div class="tbl-wrap">
@@ -1374,8 +1380,42 @@ async function markReviewComplete(reviewId) {
 }
 
 // ── ADMIN DASHBOARD ───────────────────────────────────────────
+// Escapes every string from the server so user input cannot run as HTML
+function esc(v) {
+  if (typeof v === 'string') return v.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  if (Array.isArray(v)) return v.map(esc);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, esc(x)]));
+  return v;
+}
+function fill(id, rows) {
+  const tb = document.getElementById(id); tb.textContent = '';
+  if (!rows.length) rows = [['Nothing yet']];
+  rows.forEach(cells => { const tr = tb.insertRow(); cells.forEach(c => tr.insertCell().append(c ?? '')); });
+}
+function act(label, run) {
+  const b = document.createElement('button'); b.className = 'petition-btn'; b.textContent = label;
+  b.onclick = async () => { try { showToast((await run()).message, 'success'); loadAdmin(); } catch (e) { showToast(e.message, 'error'); } };
+  return b;
+}
+async function loadExtras() {
+  const date = d => d ? new Date(d).toLocaleDateString('en-IN') : '';
+  try {
+    const [l, u, p] = await Promise.all(['leads', 'users', 'purchases'].map(x => api('GET', '/admin/' + x)));
+    fill('leads-tbody', l.leads.map(x => {
+      const sel = document.createElement('select');
+      ['new', 'contacted', 'converted', 'closed'].forEach(o => sel.add(new Option(o, o, false, o === x.status)));
+      sel.onchange = async () => { try { showToast((await api('POST', '/admin/leads/' + x.id + '/status', { status: sel.value })).message, 'success'); } catch (e) { showToast(e.message, 'error'); } };
+      const a = document.createElement('a'); a.href = 'tel:' + x.phone; a.textContent = x.phone;
+      return [a, x.category, x.city, date(x.created_at), sel];
+    }));
+    fill('users-tbody', u.users.map(x => [[x.fname, x.lname].filter(Boolean).join(' '), x.email, x.phone, x.role,
+      x.role === 'admin' ? '' : act(x.is_active ? 'Suspend' : 'Reactivate', () => api('POST', '/admin/users/' + x.id + '/toggle'))]));
+    fill('purchases-tbody', p.purchases.map(x => [x.product, '₹' + x.amount, x.user && x.user.email, x.status, date(x.paid_at || x.created_at)]));
+  } catch (e) { showToast('Failed to load: ' + e.message, 'error'); }
+}
 async function loadAdmin() {
   if (!currentUser || currentUser.role !== 'admin') { showPage('landing'); return; }
+  loadExtras();
   try {
     var [stats, lawyers, reviews, petitions] = await Promise.all([
       api('GET', '/admin/stats'),
@@ -1383,6 +1423,7 @@ async function loadAdmin() {
       api('GET', '/admin/reviews'),
       api('GET', '/admin/petitions')
     ]);
+    [lawyers, reviews, petitions] = [lawyers, reviews, petitions].map(esc);
     document.getElementById('a-total').textContent = stats.total_petitions;
     document.getElementById('a-pending').textContent = stats.pending_reviews;
     document.getElementById('a-lawyers').textContent = stats.verified_lawyers + ' verified / ' + stats.pending_lawyers + ' pending';
@@ -1425,7 +1466,7 @@ function renderPetitionsTable(petitions) {
 async function viewLawyerDocs(lawyerId) {
   try {
     var data = await api('GET', '/admin/lawyers/' + lawyerId);
-    var l = data.lawyer;
+    var l = esc(data.lawyer);
     var html = '<div style="font-family:sans-serif;padding:2rem;max-width:800px;margin:0 auto">' +
       '<h2>Advocate Documents — ' + l.name + '</h2>' +
       '<p><strong>Bar Council Reg:</strong> ' + l.bar_reg_no + '</p>' +

@@ -272,7 +272,8 @@ router.get('/users', async (req, res) => {
 // ── SUSPEND / REACTIVATE USER ─────────────────────────────────
 router.post('/users/:id/toggle', async (req, res) => {
   try {
-    const { data: user } = await supabase.from('users').select('is_active').eq('id', req.params.id).single();
+    const { data: user } = await supabase.from('users').select('is_active, role').eq('id', req.params.id).single();
+    if (!user || user.role === 'admin') return res.status(400).json({ error: 'This account cannot be changed.' });
     await supabase.from('users').update({ is_active: !user.is_active }).eq('id', req.params.id);
     res.json({ message: `User ${user.is_active ? 'suspended' : 'reactivated'}` });
   } catch (err) {
@@ -320,6 +321,15 @@ router.post('/leads/:id/status', async (req, res) => {
   const { error } = await supabase.from('leads').update({ status }).eq('id', req.params.id);
   if (error) return res.status(500).json({ error: 'Failed to update lead' });
   res.json({ message: 'Lead updated' });
+});
+
+// ── PAYMENTS ──
+router.get('/purchases', async (req, res) => {
+  const { data, error } = await supabase.from('purchases')
+    .select('id, product, amount, status, created_at, paid_at, user:users(email)')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) return res.status(500).json({ error: 'Failed to fetch payments' });
+  res.json({ purchases: data });
 });
 
 module.exports = router;
