@@ -502,6 +502,7 @@ header p{font-size:18px;margin-top:16px}
 details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;font-weight:600;cursor:pointer}details p{margin-top:8px}
 .end{text-align:center}.foot{font-size:14px;padding:32px 16px}.foot button{background:none;border:0;color:#fff;text-decoration:underline;margin:16px 16px 0 0}
 @media(max-width:600px){#page-landing h1{font-size:48px}#page-landing h2{font-size:36px}.know li{display:block}.know b{display:block}.ledger strong{font-size:30px}}
+#stick{position:fixed;left:16px;right:16px;bottom:12px;z-index:400;box-shadow:0 4px 16px rgba(0,0,0,.3)}#stick[hidden]{display:none}@media(min-width:768px){#stick{left:auto}}.foot{padding-bottom:96px}.cta:disabled{opacity:.6}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
@@ -535,7 +536,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
  <div class="sheet">
   <label for="story" class="sr-only">What happened?</label>
   <textarea id="story" rows="4" maxlength="2000" placeholder="Type in English, हिंदी or తెలుగు"></textarea>
-  <div class="bar"><div><button class="ex" onclick="tryIt('Police arrested my family member')">Arrest</button><button class="ex" onclick="tryIt('My cheque bounced and the buyer is not paying')">Cheque bounce</button><button class="ex" onclick="tryIt('I need a refund for a defective product')">Refund</button></div><button class="cta" onclick="intake()">Check my problem</button></div>
+  <div class="bar"><div><button class="ex" onclick="tryIt('Police arrested my family member')">Arrest</button><button class="ex" onclick="tryIt('My cheque bounced and the buyer is not paying')">Cheque bounce</button><button class="ex" onclick="tryIt('I need a refund for a defective product')">Refund</button></div><button class="cta" id="check-btn" onclick="intake()">Check my problem</button></div>
   <div id="in-out" aria-live="polite"></div>
  </div>
  <p class="fine">Free. No account. Your story is not stored. Emergency? Call 112.</p>
@@ -545,6 +546,7 @@ details{padding:20px 0;border-bottom:2px solid #111433}summary{font-size:20px;fo
 <section class="band ink" id="pricing"><div class="in-w"><h2>Prices, upfront</h2><ul class="ledger"><li><div><b>Problem check</b><span>Category, help numbers, listed advocates</span></div><strong>Free</strong></li><li><div><b>Consultation</b><span>30 minutes. Coming soon</span></div><strong>₹499</strong></li><li><div><b>Legal notice</b><span>Signed by an advocate. Coming soon</span></div><strong>₹999</strong></li><li><div><b>Advocate Pro</b><span>For advocates, monthly. Coming soon</span></div><strong>₹999</strong></li></ul></div></section>
 <section class="band" id="faq"><div class="in-w"><h2>Questions</h2><details><summary>Do I need an account?</summary><p>No, not for the problem check.</p></details><details><summary>Do you store my story?</summary><p>No. It is used once to find the category.</p></details><details><summary>Is this legal advice?</summary><p>No. It is general awareness only.</p></details><details><summary>Which languages work?</summary><p>English, Hindi and Telugu.</p></details><details><summary>How are advocates checked?</summary><p>An admin reviews Bar Council documents.</p></details><details><summary>Are you a government service?</summary><p>No. Nyaya AI is a private platform.</p></details></div></section>
 <section class="band blue end"><div class="in-w"><h2>Take the first step.</h2><button class="cta" onclick="tryIt()">Check my problem</button></div></section>
+<button id="stick" class="cta" onclick="tryIt()" hidden>Check my problem</button>
 <footer class="band ink foot"><div class="in-w"><p>General legal awareness, not legal advice. Private platform, not affiliated with any government or Bar Council.</p><button onclick="showPage('builder')">Draft a complaint</button><button onclick="openAuth('signup');selectRole('lawyer')">Join as an advocate</button></div></footer>
 </div>
 
@@ -1536,6 +1538,8 @@ function toggleMobileMenu() {
 
 
 
+// Sticky button appears once the input sheet is off screen
+new IntersectionObserver(([e]) => { document.getElementById('stick').hidden = e.isIntersecting; }).observe(document.querySelector('.sheet'));
 // LANDING INTAKE
 function tryIt(text) {
   const t = document.getElementById('story');
@@ -1552,22 +1556,28 @@ async function call(path, body) {
   return d;
 }
 async function intake() {
-  const out = $id('in-out'); out.textContent = 'Checking...';
+  const out = $id('in-out'), box = $id('story'), btn = $id('check-btn');
+  if (box.value.trim().length < 8) { out.textContent = 'Add a few more words about what happened.'; box.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Checking...'; out.textContent = '';
   try {
-    const d = await call('/classify', { story: $id('story').value });
-    out.textContent = '';
-    if (d.urgent) out.append(el('div', 'This looks urgent. Call 112. Free legal aid: 15100.', 'urgent'));
-    out.append(el('strong', d.confident ? 'Detected category:' : 'Which fits best?'), document.createElement('br'));
+    const d = await call('/classify', { story: box.value });
+    if (d.urgent) { const u = el('div', 'This looks urgent. ', 'urgent'); const a = el('a', 'Call 112 now'); a.href = 'tel:112'; u.append(a); out.append(u); }
+    out.append(el('p', d.confident ? 'Detected category:' : 'Which fits best?'));
     d.options.forEach(o => { const b = el('button', o.label, 'chip'); b.onclick = () => pickCat(o.key, o.label); out.append(b); });
     const next = document.createElement('div'); next.id = 'in-next'; out.append(next);
     if (d.confident) pickCat(d.category, d.options[0].label);
-  } catch (e) { out.textContent = 'Could not check right now. Try again.'; }
+    out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } catch (e) { out.textContent = 'Could not check right now. Please try again.'; }
+  finally { btn.disabled = false; btn.textContent = 'Check my problem'; }
 }
 function pickCat(key, label) {
   inCat = key;
-  const n = $id('in-next');
-  n.innerHTML = '<p style="margin:1rem 0 .5rem"><strong id="cat-name"></strong></p><input class="in" id="in-city" aria-label="City" placeholder="City (optional)"><button class="cta" onclick="findLawyers()">Show advocates</button><div id="law-list"></div><p style="margin:1.25rem 0 .5rem">Or request a call back.</p><input class="in" id="in-phone" type="tel" aria-label="Mobile number" placeholder="10-digit mobile"><label style="display:block;margin-top:.5rem"><input type="checkbox" id="in-ok"> I agree to be contacted.</label><button class="cta alt" onclick="sendLead()">Request call</button>';
-  $id('cat-name').textContent = 'Category: ' + label;
+  $id('in-next').innerHTML = '<p style="margin:16px 0 8px"><strong id="cat-name"></strong></p>'
+    + '<div id="lead-box"><input class="in" id="in-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" aria-label="Mobile number" placeholder="10 digit mobile number">'
+    + '<label style="display:block;margin:8px 0"><input type="checkbox" id="in-ok"> I agree to be contacted.</label>'
+    + '<button class="cta" onclick="sendLead()">Request a call back</button></div>'
+    + '<input class="in" id="in-city" aria-label="City" placeholder="City (optional)" style="margin-top:24px"><button class="cta alt" onclick="findLawyers()">Show advocates</button><div id="law-list"></div>';
+  $id('cat-name').textContent = label + ': get a call about it';
 }
 async function findLawyers() {
   const list = $id('law-list'); list.textContent = 'Loading...';
@@ -1580,7 +1590,7 @@ async function findLawyers() {
 async function sendLead() {
   try {
     const d = await call('/leads', { phone: $id('in-phone').value.trim(), category: inCat, city: $id('in-city').value.trim(), consent: $id('in-ok').checked });
-    showToast(d.message, 'success');
+    $id('lead-box').textContent = 'Request saved. We will call you soon.';
   } catch (e) { showToast(e.message, 'error'); }
 }
 
