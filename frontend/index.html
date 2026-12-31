@@ -1087,6 +1087,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
       <div class="dash-stat-card"><div class="dash-stat-num" id="stat-review">0</div><div class="dash-stat-label">Under lawyer review</div></div>
       <div class="dash-stat-card"><div class="dash-stat-num" id="stat-complete">0</div><div class="dash-stat-label">Completed</div></div>
     </div>
+    <div class="btn-row" style="margin:0 0 2rem"><button class="btn" onclick="buy('consultation')">30-min consultation, ₹499</button><button class="btn" onclick="buy('notice')">Advocate-reviewed notice, ₹999</button></div>
     <div class="dash-section-title">YOUR PETITIONS</div>
     <div class="petition-list" id="petition-list">
       <div class="empty-state" id="empty-state">
@@ -1114,7 +1115,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
         <div class="gate-subtext">This tool generates legal drafts. Read and confirm each point. All 5 required.</div>
         <div class="gate-checks" id="gate-checks">
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">This is an <strong>AI-generated draft</strong> — not verified legal advice. It is a starting point, not a final document.</span></label>
-          <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">The verification clause is a <strong>legal oath</strong>. False statements = perjury under Section 193 BNS (up to 7 years).</span></label>
+          <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">The verification clause is a <strong>legal oath</strong>. False statements = perjury under Section 229 BNS (up to 7 years).</span></label>
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">Filing in the wrong court or after the limitation period results in <strong>dismissal</strong>, not correction.</span></label>
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">My details and this draft are <strong>stored securely</strong> in my account so I can access, download, or send them for lawyer review later.</span></label>
           <label class="gate-check"><input type="checkbox" onchange="checkGate()"><span class="gate-check-text">For amounts above ₹1 lakh or criminal matters, <strong>paid lawyer review is strongly recommended</strong>.</span></label>
@@ -1128,7 +1129,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
       <div class="step-head"><div class="step-tag">Step 1 of 6 — Case type</div><h2 class="step-title">What type of case?</h2><p class="step-desc">Criminal cases require additional screening.</p></div>
       <div class="case-grid" id="case-grid">
         <div class="case-card" data-v="consumer" data-l="Consumer Complaint" data-lim="730" data-limlabel="2 years from date of deficiency" onclick="pickCase(this)"><div class="case-card-t">Consumer complaint</div><div class="case-card-s">Product / service deficiency</div></div>
-        <div class="case-card crim" data-v="cheque" data-l="Cheque Bounce Complaint" data-lim="30" data-limlabel="Legal notice within 30 days of dishonour" onclick="pickCase(this)"><div class="case-card-t">Cheque bounce</div><div class="case-card-s">Section 143 BNS / NI Act</div></div>
+        <div class="case-card crim" data-v="cheque" data-l="Cheque Bounce Complaint" data-lim="30" data-limlabel="Legal notice within 30 days of dishonour" onclick="pickCase(this)"><div class="case-card-t">Cheque bounce</div><div class="case-card-s">Section 138 NI Act</div></div>
         <div class="case-card crim" data-v="police" data-l="Police Complaint / FIR" data-lim="0" data-limlabel="No fixed limitation — file immediately" onclick="pickCase(this)"><div class="case-card-t">Police complaint / FIR</div><div class="case-card-s">Fraud, theft, assault, harassment</div></div>
         <div class="case-card" data-v="rti" data-l="RTI Application" data-lim="0" data-limlabel="No limitation — earlier is better" onclick="pickCase(this)"><div class="case-card-t">RTI application</div><div class="case-card-s">Right to Information Act 2005</div></div>
         <div class="case-card" data-v="labour" data-l="Labour / Employment Dispute" data-lim="1095" data-limlabel="3 years from termination / grievance" onclick="pickCase(this)"><div class="case-card-t">Labour / employment</div><div class="case-card-s">Wrongful termination, unpaid wages</div></div>
@@ -1137,10 +1138,10 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
         <div class="case-card crim" data-v="cyber" data-l="Cyber Crime Complaint" data-lim="0" data-limlabel="File immediately — evidence degrades fast" onclick="pickCase(this)"><div class="case-card-t">Cyber crime</div><div class="case-card-s">Online fraud, hacking, stalking</div></div>
         <div class="case-card" data-v="property" data-l="Property / Land Dispute" data-lim="4380" data-limlabel="12 years possession, 3 years damage claims" onclick="pickCase(this)"><div class="case-card-t">Property / land dispute</div><div class="case-card-s">Encroachment, title, possession</div></div>
         <div class="case-card crim" data-v="medical" data-l="Medical Negligence Complaint" data-lim="730" data-limlabel="2 years from date of negligence" onclick="pickCase(this)"><div class="case-card-t">Medical negligence</div><div class="case-card-s">Against hospital / doctor</div></div>
-        <div class="case-card" data-v="maintenance" data-l="Maintenance / Alimony Petition" data-lim="0" data-limlabel="Can be filed anytime during / after marriage" onclick="pickCase(this)"><div class="case-card-t">Maintenance / alimony</div><div class="case-card-s">Section 125 BNSS</div></div>
+        <div class="case-card" data-v="maintenance" data-l="Maintenance / Alimony Petition" data-lim="0" data-limlabel="Can be filed anytime during / after marriage" onclick="pickCase(this)"><div class="case-card-t">Maintenance / alimony</div><div class="case-card-s">Section 144 BNSS</div></div>
         <div class="case-card" data-v="noise" data-l="Noise / Nuisance Complaint" data-lim="365" data-limlabel="1 year from continued nuisance (varies by state)" onclick="pickCase(this)"><div class="case-card-t">Noise / nuisance</div><div class="case-card-s">Section 163 BNSS</div></div>
       </div>
-      <div class="warn-box amber" id="crim-warn"><div class="warn-title amber">[Criminal Case screening] — ADDITIONAL SCREENING</div>Filing a false criminal complaint is an offence under <strong>Section 182 BNS</strong> (up to 6 months) and <strong>Section 211 BNS</strong> (up to 7 years). Every fact you state must be completely and verifiably true. If in doubt, consult a lawyer before filing.</div>
+      <div class="warn-box amber" id="crim-warn"><div class="warn-title amber">[Criminal Case screening] — ADDITIONAL SCREENING</div>Filing a false criminal complaint is an offence under <strong>Section 217 BNS</strong> (up to 1 year) and <strong>Section 248 BNS</strong> (up to 10 years). Every fact you state must be completely and verifiably true. If in doubt, consult a lawyer before filing.</div>
       <div class="warn-box" id="lim-banner">
         <div class="warn-title" id="lim-title">LIMITATION PERIOD</div>
         <div id="lim-days" style="font-size:.95rem;font-weight:600;margin-bottom:.25rem"></div>
@@ -1217,7 +1218,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
         </div>
         <div class="oath-box">
           <div class="oath-title">LEGAL OATH WARNING — READ BEFORE SIGNING</div>
-          <div class="oath-text">The verification clause in this petition is a <strong>legal oath</strong> made before a court. Signing it means you swear every fact is true. If the AI drafted anything inaccurate and you sign without correcting it, you may face <strong>Section 193 BNS</strong> — perjury, up to 7 years imprisonment. Read every paragraph. Correct anything wrong before signing.</div>
+          <div class="oath-text">The verification clause in this petition is a <strong>legal oath</strong> made before a court. Signing it means you swear every fact is true. If the AI drafted anything inaccurate and you sign without correcting it, you may face <strong>Section 229 BNS</strong> — perjury, up to 7 years imprisonment. Read every paragraph. Correct anything wrong before signing.</div>
         </div>
         <div class="draft-card">
           <div class="draft-hdr">
@@ -1340,6 +1341,7 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
       <div class="admin-stat"><div class="admin-stat-num" id="lw-completed">0</div><div class="admin-stat-label">Completed</div></div>
       <div class="admin-stat"><div class="admin-stat-num" id="lw-earnings">₹0</div><div class="admin-stat-label">Earnings</div></div>
     </div>
+    <div class="btn-row" style="margin:0 0 2rem"><button class="btn btn-gold" onclick="buy('pro')">Pro plan, ₹999 for 30 days</button></div>
     <div class="dash-section-title">ASSIGNED REVIEWS</div>
     <div id="lawyer-reviews-list"></div>
   </div>
@@ -1348,347 +1350,35 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-window.NYAYA_API_URL = "http://localhost:5000/api";
+<script>
 
 // ── CONFIG ────────────────────────────────────────────────────
-const API = window.NYAYA_API_URL || 'http://localhost:5000/api';
+const API = window.NYAYA_API_URL || '/api';
 
-// ── API HELPER ────────────────────────────────────────────────
-// ── OFFLINE MOCK DATABASE SYSTEM ────────────────────────────────
-function mockApi(method, path, body, isFormData) {
-  if (!localStorage.getItem('mock_initialized')) {
-    const defaultUsers = [
-      {
-        id: 'usr_admin',
-        fname: 'Admin',
-        lname: 'Nyaya',
-        email: 'admin@nyayaai.in',
-        phone: '9999999999',
-        password: 'admin123',
-        role: 'admin',
-        status: 'verified'
-      },
-      {
-        id: 'usr_lawyer',
-        fname: 'Harish',
-        lname: 'Salve',
-        email: 'lawyer@nyayaai.in',
-        phone: '8888888888',
-        password: 'password123',
-        role: 'lawyer',
-        status: 'verified',
-        specialisation: 'civil',
-        state_bar: 'Delhi Bar Council',
-        bar_reg_no: 'D/456/2012',
-        experience_years: '12'
-      }
-    ];
-    localStorage.setItem('mock_users', JSON.stringify(defaultUsers));
-    localStorage.setItem('mock_petitions', JSON.stringify([]));
-    localStorage.setItem('mock_reviews', JSON.stringify([]));
-    localStorage.setItem('mock_initialized', 'true');
-    console.log('Nyaya AI: Initialized LocalStorage Mock DB fallback.');
-  }
-
-  const users = JSON.parse(localStorage.getItem('mock_users') || '[]');
-  const petitions = JSON.parse(localStorage.getItem('mock_petitions') || '[]');
-  const reviews = JSON.parse(localStorage.getItem('mock_reviews') || '[]');
-
-  if (path === '/auth/register') {
-    const fname = isFormData ? body.get('fname') : body.fname;
-    const lname = isFormData ? body.get('lname') : body.lname;
-    const email = isFormData ? body.get('email') : body.email;
-    const phone = isFormData ? body.get('phone') : body.phone;
-    const password = isFormData ? body.get('password') : body.password;
-    const role = isFormData ? body.get('role') : body.role;
-
-    if (users.find(u => u.email === email)) {
-      throw new Error('Email address is already registered');
-    }
-
-    const newUser = {
-      id: 'usr_' + Math.random().toString(36).substring(2, 9),
-      fname,
-      lname,
-      email,
-      phone,
-      password,
-      role,
-      status: role === 'lawyer' ? 'pending' : 'verified',
-      created_at: new Date().toISOString()
-    };
-
-    if (role === 'lawyer') {
-      newUser.specialisation = isFormData ? body.get('specialisation') : body.specialisation;
-      newUser.state_bar = isFormData ? body.get('state_bar') : body.state_bar;
-      newUser.bar_reg_no = isFormData ? body.get('bar_reg_no') : body.bar_reg_no;
-      newUser.experience_years = isFormData ? body.get('experience_years') : body.experience_years;
-    }
-
-    users.push(newUser);
-    localStorage.setItem('mock_users', JSON.stringify(users));
-
-    return {
-      message: 'Registration successful! (Offline Demo Mode Active)',
-      token: 'mock_jwt_token_' + btoa(email),
-      user: newUser
-    };
-  }
-
-  if (path === '/auth/login') {
-    const email = body.email;
-    const password = body.password;
-    const matchedUser = users.find(u => u.email === email && u.password === password);
-    if (!matchedUser) {
-      throw new Error('Invalid email or password. (Offline Mode)');
-    }
-    return {
-      token: 'mock_jwt_token_' + btoa(email),
-      user: matchedUser
-    };
-  }
-
-  if (path === '/petitions/generate') {
-    const case_type = body.case_type;
-    const case_label = body.case_label;
-    const complainant = body.complainant;
-    const opponent = body.opponent;
-    const court = body.court;
-    const facts = body.facts;
-    const relief = body.relief;
-    const amount = body.amount;
-    const docs_available = body.docs_available;
-
-    const petitionId = 'pet_' + Math.random().toString(36).substring(2, 9);
-    const caseId = 'NYA-' + Math.floor(100000 + Math.random() * 900000);
-
-    const draftText = `IN THE COURT OF ${court.toUpperCase()}
-AT ${complainant.address.split(',').pop().trim().toUpperCase()}
-
-In the matter of:
-${complainant.name.toUpperCase()}, Age ${complainant.age || '35'} years,
-S/o ${complainant.father || '[Father Name]'},
-Residing at: ${complainant.address}
-... COMPLAINANT/PETITIONER
-
-VERSUS
-
-${opponent.name.toUpperCase()}
-Address: ${opponent.address || '[Opposite Party Address]'}
-... RESPONDENT/OPPOSITE PARTY
-
-COMPLAINT UNDER SECTION ${case_type === 'cheque' ? '143 NI ACT' : '200 BNSS 2023'} FOR THE OFFENCE OF ${case_label.toUpperCase()}
-
-MOST RESPECTFULLY SHOWETH:
-
-1. The Complainant is a law-abiding citizen of India residing at the aforementioned address.
-2. The Respondent is operating at the address cited above and is legally liable for the claims herein.
-3. FACTS OF THE CASE:
-   ${facts}
-4. RELIEF SOUGHT:
-   ${relief}
-5. DAMAGES/CLAIM VALUE: INR ${amount || '0'}
-6. INCIDENT DATE: ${body.incident_date || 'Recent'}
-7. DOCUMENTS CITED AND SUBMITTED:
-   ${docs_available && docs_available.length ? docs_available.join(', ') : 'None'}
-
-VERIFICATION
-I, ${complainant.name}, the Complainant above-named, do hereby verify that the contents of paragraphs 1 to 7 are true and correct to my personal knowledge and belief. Signed on this day of ${new Date().toLocaleDateString('en-IN')}.
-
-[TO BE SILENTLY FILLED]
-________________________
-PETITIONER/COMPLAINANT
-`;
-
-    const newPetition = {
-      id: petitionId,
-      case_id: caseId,
-      case_type,
-      case_label,
-      complainant,
-      opponent,
-      court,
-      facts,
-      relief,
-      amount,
-      incident_date: body.incident_date,
-      docs_available,
-      draft_text: draftText,
-      status: 'draft',
-      created_at: new Date().toISOString()
-    };
-
-    petitions.push(newPetition);
-    localStorage.setItem('mock_petitions', JSON.stringify(petitions));
-
-    return {
-      message: 'Petition generated successfully! (Offline AI Mode)',
-      petition_id: petitionId,
-      case_id: caseId,
-      strength: 8,
-      strengthItems: [
-        { type: 'good', text: 'Adequate evidence documents provided' },
-        { type: 'good', text: 'Clear statement of facts and relief sought' },
-        { type: 'warn', text: 'Limitation period should be verified' }
-      ],
-      suggestions: [
-        'Attach a copy of the legal notice if applicable.',
-        'File an affidavit verifying the electronic records under Sec 63 BSA 2023.',
-        'Double-check jurisdictional value of District Court.'
-      ],
-      draft: draftText,
-      sections: [
-        { section: 'Jurisdiction', confidence: 'high' },
-        { section: 'Limitation', confidence: 'high' },
-        { section: 'Facts', confidence: 'high' }
-      ]
-    };
-  }
-
-  if (path === '/petitions') {
-    return { petitions };
-  }
-
-  if (path.startsWith('/petitions/')) {
-    const id = path.split('/').pop();
-    const petition = petitions.find(p => p.id === id);
-    if (!petition) throw new Error('Petition not found');
-    return { petition };
-  }
-
-  if (path === '/reviews') {
-    const newReview = {
-      id: 'rev_' + Math.random().toString(36).substring(2, 9),
-      petition_id: body.petition_id,
-      plan: body.plan,
-      client_phone: body.client_phone,
-      client_email: body.client_email,
-      client_notes: body.client_notes,
-      status: 'review_requested',
-      created_at: new Date().toISOString()
-    };
-
-    reviews.push(newReview);
-    localStorage.setItem('mock_reviews', JSON.stringify(reviews));
-
-    const pet = petitions.find(p => p.id === body.petition_id);
-    if (pet) {
-      pet.status = 'review_requested';
-      localStorage.setItem('mock_petitions', JSON.stringify(petitions));
-    }
-
-    return {
-      message: 'Review request submitted successfully! (Offline Lawyer Assigned)',
-      review_id: newReview.id
-    };
-  }
-
-  if (path === '/reviews/my') {
-    return {
-      reviews: reviews.map(r => {
-        const pet = petitions.find(p => p.id === r.petition_id);
-        return { ...r, petition: pet };
-      })
-    };
-  }
-
-  if (path === '/reviews/assigned') {
-    return {
-      reviews: reviews.map(r => {
-        const pet = petitions.find(p => p.id === r.petition_id);
-        return { ...r, petition: pet };
-      })
-    };
-  }
-
-  if (path.startsWith('/reviews/') && path.endsWith('/notes')) {
-    const id = path.split('/')[2];
-    const r = reviews.find(x => x.id === id);
-    if (r) {
-      r.lawyer_notes = body.notes;
-      localStorage.setItem('mock_reviews', JSON.stringify(reviews));
-    }
-    return { message: 'Notes saved successfully!' };
-  }
-
-  if (path.startsWith('/reviews/') && path.endsWith('/complete')) {
-    const id = path.split('/')[2];
-    const r = reviews.find(x => x.id === id);
-    if (r) {
-      r.status = 'complete';
-      localStorage.setItem('mock_reviews', JSON.stringify(reviews));
-      
-      const pet = petitions.find(p => p.id === r.petition_id);
-      if (pet) {
-        pet.status = 'complete';
-        localStorage.setItem('mock_petitions', JSON.stringify(petitions));
-      }
-    }
-    return { message: 'Review completed successfully!' };
-  }
-
-  if (path === '/admin/stats') {
-    return {
-      stats: {
-        total_users: users.length + 3,
-        total_lawyers: users.filter(u => u.role === 'lawyer').length + 1,
-        total_petitions: petitions.length + 8,
-        total_reviews: reviews.length + 3,
-        pending_lawyers: users.filter(u => u.role === 'lawyer' && u.status === 'pending').length
-      }
-    };
-  }
-
-  if (path === '/admin/lawyers') {
-    return {
-      lawyers: users.filter(u => u.role === 'lawyer')
-    };
-  }
-
-  if (path.startsWith('/admin/lawyers/') && path.endsWith('/approve')) {
-    const id = path.split('/')[3];
-    const u = users.find(x => x.id === id);
-    if (u) {
-      u.status = 'verified';
-      localStorage.setItem('mock_users', JSON.stringify(users));
-    }
-    return { message: 'Lawyer approved successfully!' };
-  }
-
-  if (path.startsWith('/admin/lawyers/') && path.endsWith('/reject')) {
-    const id = path.split('/')[3];
-    const u = users.find(x => x.id === id);
-    if (u) {
-      u.status = 'rejected';
-      localStorage.setItem('mock_users', JSON.stringify(users));
-    }
-    return { message: 'Lawyer rejected successfully!' };
-  }
-
-  return { message: 'Mock offline success' };
-}
-
-// ── API HELPER ────────────────────────────────────────────────
+// ── API HELPER ──
 async function api(method, path, body, isFormData) {
   const headers = {};
   const token = localStorage.getItem('nyaya_token');
-  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (token) headers.Authorization = 'Bearer ' + token;
   if (!isFormData) headers['Content-Type'] = 'application/json';
+  const res = await fetch(API + path, { method, headers, body: body ? (isFormData ? body : JSON.stringify(body)) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
 
-  const opts = { method, headers };
-  if (body) opts.body = isFormData ? body : JSON.stringify(body);
-
+// ── PAYMENTS ──
+async function buy(product) {
+  if (!currentUser) { openAuth('login'); return; }
   try {
-    const res = await fetch(API + path, opts);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Request failed');
-    return data;
-  } catch (err) {
-    console.warn(`Nyaya API: Connection failed to ${API + path}:`, err);
-    console.log('Falling back transparently to LocalStorage Mock Database engine...');
-    return mockApi(method, path, body, isFormData);
-  }
+    if (typeof Razorpay === 'undefined') throw new Error('Payment gateway did not load.');
+    const o = await api('POST', '/payments/purchase', { product });
+    new Razorpay({
+      key: o.key_id, order_id: o.order_id, amount: o.amount, currency: 'INR', name: 'Nyaya AI', description: o.label,
+      prefill: { email: currentUser.email, contact: currentUser.phone },
+      handler: async r => { try { showToast((await api('POST', '/payments/purchase/verify', r)).message, 'success'); } catch (e) { showToast(e.message + ' Payment ID: ' + r.razorpay_payment_id, 'error'); } }
+    }).open();
+  } catch (e) { showToast(e.message, 'error'); }
 }
 
 // ── STATE ─────────────────────────────────────────────────────
@@ -1722,6 +1412,7 @@ function selectRole(role) {
   var def = 'border:1px solid var(--border2);border-radius:4px;padding:.75rem;text-align:center;cursor:pointer;';
   if (role === 'citizen') { cEl.style.cssText = sel; lEl.style.cssText = def; lf.style.display = 'none'; cEl.setAttribute('aria-checked','true'); lEl.setAttribute('aria-checked','false'); }
   else { lEl.style.cssText = sel; cEl.style.cssText = def; lf.style.display = 'grid'; lf.style.gap = '.75rem'; lEl.setAttribute('aria-checked','true'); cEl.setAttribute('aria-checked','false'); }
+  document.getElementById('lawyer-docs').style.display = role === 'lawyer' ? 'block' : 'none';
 }
 
 // ── AUTH ──────────────────────────────────────────────────────
@@ -1954,7 +1645,7 @@ function updateJ() {
   else if (t === 'civil') { court = 'Civil Judge (Junior Division) / District Court, ' + dist; tip = 'Up to Rs 3L: Munsiff. Rs 3L-Rs 20L: Civil JD. Above: District Court.'; }
   else if (t === 'property') { court = 'Civil Court / Revenue Court, ' + dist; tip = 'Property suits in Civil Court where property is located.'; }
   else if (t === 'medical') { court = 'District Consumer Disputes Redressal Commission, ' + dist; tip = 'Medical negligence is filed as consumer complaint.'; }
-  else if (t === 'maintenance') { court = 'Family Court / Judicial Magistrate First Class, ' + dist; tip = 'Sec 125 BNSS filed in Family Court or JMFC of applicant residence area.'; }
+  else if (t === 'maintenance') { court = 'Family Court / Judicial Magistrate First Class, ' + dist; tip = 'Sec 144 BNSS filed in Family Court or JMFC of applicant residence area.'; }
   else if (t === 'noise') { court = 'Executive Magistrate / Municipal Authority, ' + dist; tip = 'BNSS Sec 163 or local Pollution Control Board / Municipal Corporation.'; }
   else { court = dist + ' relevant court'; tip = 'Consult a local advocate to confirm jurisdiction.'; }
   caseD.court = court;
@@ -1971,6 +1662,7 @@ function toggleDocTag(el) { var cb = el.querySelector('input'); cb.checked = !cb
 function checkedDocs() { return Array.from(document.querySelectorAll('.doc-tag.on')).map(function(el) { return el.querySelector('input').value; }); }
 
 async function doGenerate() {
+  if (!currentUser) { showToast('Log in to generate your draft.', 'error'); openAuth('signup'); return; }
   var facts = document.getElementById('facts').value.trim();
   var relief = document.getElementById('relief').value.trim();
   if (!facts || !relief) { showToast('Please fill in case facts and relief sought.', 'error'); return; }

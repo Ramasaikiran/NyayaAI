@@ -170,9 +170,8 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_rating_inserted AFTER INSERT ON ratings FOR EACH ROW EXECUTE FUNCTION update_lawyer_rating();
 
 -- ── SEED: Admin user ───────────────────────────────
--- Password: admin123 (bcrypt hash)
-INSERT INTO users (email, password_hash, fname, lname, role)
-VALUES ('admin@nyayaai.in', '$2b$10$rOzDM5D3f8Z7X1v4N2K8OeBqK1TJ1LVkVhwQ9X2K7WZlUiVqXDq2a', 'Admin', 'Nyaya', 'admin');
+-- Do not seed a password here. Register normally, then run:
+-- UPDATE users SET role='admin' WHERE email='you@yourdomain.com';
 
 -- ── ROW LEVEL SECURITY (Supabase) ──────────────────
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;

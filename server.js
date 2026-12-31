@@ -38,6 +38,7 @@ app.use(cors({
   },
   credentials: true
 }));
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), require('./routes/payments').webhook);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 

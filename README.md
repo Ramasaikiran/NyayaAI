@@ -47,8 +47,7 @@ For production, set the API URL:
 - **Fly.io**: More control, generous free tier
 
 ### Step 5 - Admin access
-Default admin: `admin@nyayaai.in` / `admin123`
-[Caution] Change this password immediately after first login.
+Register, then set role='admin' in the database.
 
 ---
 
