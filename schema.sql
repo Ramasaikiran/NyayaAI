@@ -188,3 +188,6 @@ CREATE POLICY "petitions_owner" ON petitions FOR ALL USING (user_id = auth.uid()
 CREATE POLICY "reviews_owner" ON review_requests FOR ALL USING (user_id = auth.uid());
 -- Notifications: own only
 CREATE POLICY "notifications_own" ON notifications FOR ALL USING (user_id = auth.uid());
+
+ALTER TABLE ratings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE complaints ENABLE ROW LEVEL SECURITY;

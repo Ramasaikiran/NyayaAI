@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 const path = require('path');
 
 const app = express();
+app.set('trust proxy', 1); // one proxy (Vercel), so rate limits are per visitor
 
 // ── SECURITY MIDDLEWARE ───────────────────────────────────────
 app.use(helmet({

@@ -1,5 +1,4 @@
 const express = require('express');
-const { v4: uuidv4 } = require('uuid');
 const supabase = require('../utils/supabase');
 const { auth } = require('../middleware/auth');
 
@@ -30,14 +29,23 @@ router.post('/generate', auth, async (req, res) => {
     }
 
     // Call Anthropic API
+    // Keep names, phones and addresses out of the AI request; restore them afterwards.
+    // Free-text facts are sent as typed.
+    const pii = {
+      '[[C_NAME]]': complainant.name, '[[C_FATHER]]': complainant.father || '[father]',
+      '[[C_ADDRESS]]': complainant.address, '[[C_PHONE]]': complainant.phone, '[[C_EMAIL]]': complainant.email || '',
+      '[[O_NAME]]': opponent.name, '[[O_ADDRESS]]': opponent.address || '[address]'
+    };
+    const restore = s => Object.entries(pii).reduce((t, [k, v]) => t.split(k).join(String(v)), String(s));
+
     const prompt = `You are a senior Indian legal drafter. Return ONLY a JSON object — no markdown, no backticks — with these exact keys:
 "draft": string, "suggestions": array of 5 strings, "strength": number 1-10,
 "strengthItems": array of 4 {text,type} where type is "good"/"warn"/"bad",
 "sections": array of 2-4 {section,confidence} where confidence is "high"/"verify"/"consult"
 
 CASE: ${case_label}
-COMPLAINANT: ${complainant.name}, S/O ${complainant.father||'[father]'}, Age ${complainant.age||'[age]'}, ${complainant.occupation||'[occupation]'}, ${complainant.address}, Ph: ${complainant.phone}${complainant.email?', '+complainant.email:''}
-OPPOSITE PARTY: ${opponent.name} (${opponent.role||'party'}), ${opponent.address||'[address]'}
+COMPLAINANT: [[C_NAME]], S/O [[C_FATHER]], Age ${complainant.age||'[age]'}, ${complainant.occupation||'[occupation]'}, [[C_ADDRESS]], Ph: [[C_PHONE]] [[C_EMAIL]]
+OPPOSITE PARTY: [[O_NAME]] (${opponent.role||'party'}), [[O_ADDRESS]]
 COURT: ${court}
 AMOUNT: ${amount||'not specified'}
 INCIDENT DATE: ${incident_date||'not specified'}
@@ -45,7 +53,7 @@ FACTS: ${facts}
 RELIEF: ${relief}
 DOCUMENTS AVAILABLE: ${(docs_available||[]).join(', ')||'none'}
 
-DRAFT RULES: Complete formal petition, Indian court format, numbered paragraphs, correct BNS/BNSS 2023. For missing facts write [TO BE FILLED BY COMPLAINANT: what is needed] — NEVER invent specifics. End with prayer clause, verification with note: "NOTE: This verification is a legal oath under Section 193 BNS."
+DRAFT RULES: Complete formal petition, Indian court format, numbered paragraphs, correct BNS/BNSS 2023. For missing facts write [TO BE FILLED BY COMPLAINANT: what is needed] — NEVER invent specifics. End with prayer clause, verification with note: "NOTE: A false statement in this verification is punishable by law." Copy [[...]] placeholders exactly.
 SUGGESTIONS: 5 items: legal strength/weakness, missing document, filing tip, rejection risk, strategic tip. 1-2 sentences each.`;
 
     const aiRes = await fetch('https://api.anthropic.com/v1/messages', {
@@ -56,24 +64,26 @@ SUGGESTIONS: 5 items: legal strength/weakness, missing document, filing tip, rej
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
+        model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-6',
         max_tokens: 4000,
         messages: [{ role: 'user', content: prompt }]
       })
     });
 
-    const aiData = await aiRes.json();
-    const raw = aiData.content?.map(b => b.text || '').join('').replace(/```json|```/g, '').trim();
+    if (!aiRes.ok) {
+      console.error('AI request failed:', aiRes.status);
+      return res.status(502).json({ error: 'Drafting is unavailable. Nothing was saved. Try again.' });
+    }
     let parsed;
-    try { parsed = JSON.parse(raw); }
-    catch (e) {
-      parsed = {
-        draft: raw,
-        suggestions: ['Verify all legal sections.', 'Attach all documents.', 'File within limitation period.', 'Get lawyer review.', 'Strengthen evidence.'],
-        strength: 5,
-        strengthItems: [{ text: 'Facts provided', type: 'good' }, { text: 'Sections need verification', type: 'warn' }, { text: 'Documents may be incomplete', type: 'warn' }, { text: 'Lawyer review recommended', type: 'bad' }],
-        sections: [{ section: 'BNS 2023', confidence: 'verify' }]
-      };
+    try {
+      const aiData = await aiRes.json();
+      const raw = aiData.content.map(b => b.text || '').join('').replace(/```json|```/g, '').trim();
+      parsed = JSON.parse(raw);
+      if (typeof parsed.draft !== 'string' || !parsed.draft.trim()) throw new Error('empty draft');
+      parsed.draft = restore(parsed.draft);
+    } catch (e) {
+      console.error('Bad AI response:', e.message);
+      return res.status(502).json({ error: 'Could not draft this. Nothing was saved. Try again.' });
     }
 
     // Save petition to DB

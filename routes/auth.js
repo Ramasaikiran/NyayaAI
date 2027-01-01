@@ -1,7 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { v4: uuidv4 } = require('uuid');
 const multer = require('multer');
 const supabase = require('../utils/supabase');
 const { sendEmail } = require('../utils/email');
@@ -25,8 +24,9 @@ router.post('/register',
   ]),
   async (req, res) => {
     try {
-      const { fname, lname, email, phone, password,
+      const { fname, lname, phone, password,
               bar_reg_no, state_bar, specialisation, experience_years } = req.body;
+      const email = String(req.body.email || '').trim().toLowerCase();
 
       // Role is never trusted from the client beyond these two public options.
       // Admin accounts are created out-of-band (DB console / seed script), never via this endpoint.
@@ -75,7 +75,7 @@ router.post('/register',
       if (userErr) throw userErr;
 
       // If lawyer, upload docs + create lawyer record
-      if (role === 'lawyer') {
+      if (role === 'lawyer') try {
         const bucketName = process.env.STORAGE_BUCKET || 'lawyer-documents';
         const uploadDoc = async (file, type) => {
           const path = `${user.id}/${type}_${Date.now()}.${file.originalname.split('.').pop()}`;
@@ -125,6 +125,13 @@ router.post('/register',
             metadata: { lawyer_email: email }
           });
         }
+      } catch (lawyerErr) {
+        // Do not leave a half-made account behind: remove files, then the user.
+        const bucket = supabase.storage.from(process.env.STORAGE_BUCKET || 'lawyer-documents');
+        const { data: files } = await bucket.list(user.id);
+        if (files?.length) await bucket.remove(files.map(f => `${user.id}/${f.name}`));
+        await supabase.from('users').delete().eq('id', user.id);
+        throw lawyerErr;
       }
 
       const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
@@ -144,13 +151,15 @@ router.post('/register',
 // ── LOGIN ──────────────────────────────────────────────────────
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
     if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
 
     const { data: user, error } = await supabase
       .from('users')
       .select('id, email, fname, lname, phone, role, is_active, password_hash')
-      .eq('email', email)
+      // Also match the typed form, for accounts created before emails were lowercased.
+      .in('email', [email, String(req.body.email).trim()])
       .single();
 
     if (error || !user) return res.status(401).json({ error: 'Invalid email or password' });
@@ -162,7 +171,7 @@ router.post('/login', async (req, res) => {
     // If lawyer, get verification status
     let lawyerStatus = null;
     if (user.role === 'lawyer') {
-      const { data: lawyer } = await supabase.from('lawyers').select('status, avg_rating, total_reviews_done').eq('user_id', user.id).single();
+      const { data: lawyer } = await supabase.from('lawyers').select('status').eq('user_id', user.id).single();
       lawyerStatus = lawyer;
     }
 

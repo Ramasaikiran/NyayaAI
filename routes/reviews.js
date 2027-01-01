@@ -74,7 +74,7 @@ router.get('/my', auth, async (req, res) => {
   try {
     const { data, error } = await supabase
       .from('review_requests')
-      .select(`*, petition:petitions(case_id, case_label, case_type), lawyer:lawyers(name, email, avg_rating)`)
+      .select(`*, petition:petitions(case_id, case_label, case_type), lawyer:lawyers(name, email)`)
       .eq('user_id', req.user.id)
       .order('created_at', { ascending: false });
 
@@ -157,31 +157,6 @@ router.put('/:id/complete', auth, requireLawyer, async (req, res) => {
     res.json({ message: 'Review marked complete' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to complete review' });
-  }
-});
-
-// ── RATE A REVIEW ─────────────────────────────────────────────
-router.post('/:id/rate', auth, async (req, res) => {
-  try {
-    const { score, comment } = req.body;
-    if (!score || score < 1 || score > 5) return res.status(400).json({ error: 'Score must be 1-5' });
-
-    const { data: review } = await supabase.from('review_requests')
-      .select('lawyer_id, status').eq('id', req.params.id).eq('user_id', req.user.id).single();
-
-    if (!review) return res.status(404).json({ error: 'Review not found' });
-    if (review.status !== 'complete') return res.status(400).json({ error: 'Can only rate completed reviews' });
-
-    // Check not already rated
-    const { data: existing } = await supabase.from('ratings')
-      .select('id').eq('review_id', req.params.id).eq('user_id', req.user.id).single();
-    if (existing) return res.status(409).json({ error: 'Already rated this review' });
-
-    await supabase.from('ratings').insert({ review_id: req.params.id, lawyer_id: review.lawyer_id, user_id: req.user.id, score, comment });
-
-    res.json({ message: 'Rating submitted' });
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to submit rating' });
   }
 });
 

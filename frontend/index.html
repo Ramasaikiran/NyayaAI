@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nyaya AI: know your next legal step</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Describe your legal problem in plain words. See the category and listed advocates. Free, no account needed.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>⚖️</text></svg>">
 <style>:root{
@@ -475,44 +475,46 @@ footer{background:var(--s1);border-top:1px solid var(--border);padding:3rem 2rem
 
 :root{--bg:#fff;--s1:#fff;--text:#10231c;--gold:#0f5c45;--gold2:#e3f3ec;--gold3:#f3faf7}
 #nav{background:#fff;border:0;border-bottom:1px solid #d6e5de}@media(max-width:768px){#nav #nav-links{background:#fff}}
-.w{max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
-.top{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;padding-top:120px;padding-bottom:64px;align-items:start}
-#page-landing h1{font-size:clamp(44px,7vw,76px);line-height:1.02;font-weight:700;letter-spacing:-.02em}
-.intro p{font-size:18px;margin-top:16px;max-width:30ch}
-.sheet{grid-row:span 2;background:#e3f3ec;border-radius:20px;padding:24px}
-.sheet label{font-weight:700;font-size:20px}
-#story{width:100%;font:inherit;font-size:16px;border:2px solid #0f5c45;border-radius:12px;padding:14px;margin-top:12px;background:#fff}
-.sheet small{display:block;margin-top:12px}.sheet .cta{width:100%}
-.voice{display:flex;gap:8px;margin-top:8px}.voice select,.ex,.chip{min-height:44px;border:1px solid #9cc2b3;background:#fff;color:#10231c;border-radius:10px;padding:0 14px}.chip{margin:8px 8px 0 0}
-.cta{min-height:52px;background:#0f5c45;color:#fff;border:0;border-radius:12px;padding:0 28px;font-weight:700;margin-top:12px}.cta:disabled{opacity:.6}.alt{background:#fff;color:#0f5c45;border:2px solid #0f5c45}
-.in{width:100%;min-height:48px;font:inherit;border:1px solid #9cc2b3;border-radius:10px;padding:0 12px}#in-out{margin-top:12px}
-.urgent{background:#ffe6df;color:#8c220c;border-radius:10px;padding:12px}
-.sits{display:grid}.sit{display:flex;flex-direction:column;text-align:left;background:none;border:0;border-bottom:1px solid #d6e5de;padding:14px 0;color:#10231c;font:inherit}.sit b{font-size:19px}.sit span{font-size:14px;color:#4f655d}.sit:hover b{text-decoration:underline}
-.dark{background:#0b3d2e;color:#fff;padding:64px 0}.dark a{color:#b8f06a}
-#page-landing h2{font-size:36px;line-height:1.1;font-weight:700;margin-bottom:28px}
-.time{list-style:none;display:grid;grid-template-columns:repeat(5,1fr)}.time li{border-top:4px solid #b8f06a;padding:16px 16px 24px 0;position:relative}.time li::before{content:'';position:absolute;top:-9px;width:14px;height:14px;border-radius:50%;background:#b8f06a}.time b{display:block;font-size:19px;color:#b8f06a;margin-bottom:8px}
+#page-landing{background:#f3f5f9;color:#17213a;font-family:'Noto Sans',sans-serif}
+.w{max-width:1080px;margin:0 auto;padding-left:20px;padding-right:20px}
+.top{display:grid;grid-template-columns:5fr 6fr;grid-template-rows:auto 1fr;gap:32px 56px;padding-top:112px;padding-bottom:72px;align-items:start}
+#page-landing h1,#page-landing h2{font-family:'Noto Serif',serif;font-weight:700;letter-spacing:-.01em}
+#page-landing h1{font-size:clamp(34px,4.6vw,54px);line-height:1.14}#page-landing h2{font-size:30px;margin-bottom:24px}
+.intro p{font-size:18px;line-height:1.6;margin-top:16px;max-width:38ch;color:#46526e}
+.sheet{grid-column:2;grid-row:1/span 2;background:#fff;border:1px solid #cfd6e6;border-top:0;padding:40px 28px 28px;position:relative}
+.sheet::before{content:'';position:absolute;top:0;left:0;right:0;height:10px;background:#b42335}
+.sheet label{font:700 22px 'Noto Serif',serif}
+#story{width:100%;font:inherit;line-height:32px;border:1px solid #8d99b8;padding:0 12px;margin-top:12px;min-height:162px;background:repeating-linear-gradient(#fff 0 31px,#dde3f0 31px 32px);background-attachment:local;color:#17213a}
+.sheet small{display:block;margin-top:12px;color:#46526e}.sheet .cta{width:100%}
+.voice{display:flex;gap:8px;margin-top:8px}.voice select,.ex,.chip{min-height:44px;border:1px solid #8d99b8;background:#fff;color:#17213a;border-radius:4px;padding:0 14px}.chip{margin:8px 8px 0 0}
+.cta{min-height:52px;background:#27347a;color:#fff;border:0;border-radius:4px;padding:0 28px;font-weight:700;margin-top:12px}.cta:disabled{opacity:.6}.alt{background:#fff;color:#27347a;border:2px solid #27347a}
+.in{width:100%;min-height:48px;font:inherit;border:1px solid #8d99b8;border-radius:4px;padding:0 12px}#in-out{margin-top:12px}
+.urgent{background:#fdecee;color:#8c1626;border-left:4px solid #b42335;padding:12px}
+.sits{grid-column:1;border-top:2px solid #17213a}.sit{display:flex;flex-direction:column;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #cfd6e6;padding:14px 4px;color:#17213a;font:inherit;cursor:pointer}.sit b{font-size:17px}.sit span{font-size:14px;color:#46526e}.sit:hover{background:#e6eaf5}
+.dark{background:#17213a;color:#fff;padding:64px 0}.dark a{color:#fff}
+.time{list-style:none;max-width:680px}.time li{border-left:2px solid #b42335;padding:0 0 24px 24px;position:relative}.time li:last-child{padding-bottom:0}.time li::before{content:'';position:absolute;top:6px;left:-7px;width:12px;height:12px;background:#b42335}.time b{display:block;font-size:18px}.time span{color:#c9d1e8}
 .sec{padding-top:64px;padding-bottom:16px}.sec:last-of-type{padding-bottom:64px}
-.fees{width:100%;border-collapse:collapse}.fees th,.fees td{text-align:left;padding:18px 8px 18px 0;border-bottom:1px solid #d6e5de}.fees td:last-child{text-align:right;font-size:24px;font-weight:700}
-details{padding:18px 0;border-bottom:1px solid #d6e5de}summary{font-weight:600;cursor:pointer}details p{margin-top:8px}
+.fees{width:100%;border-collapse:collapse}.fees th,.fees td{text-align:left;padding:18px 8px 18px 0;border-bottom:1px solid #cfd6e6}.fees td:last-child{text-align:right;font:700 22px 'Noto Serif',serif}
+details{padding:18px 0;border-bottom:1px solid #cfd6e6}summary{font-weight:600;cursor:pointer}details p{margin-top:8px}
 .foot{font-size:14px;padding:32px 0 96px}.foot button{background:none;border:0;color:#fff;text-decoration:underline;min-height:44px;margin-right:16px}
 #stick{position:fixed;left:16px;right:16px;bottom:12px;z-index:400}#stick[hidden]{display:none}@media(min-width:768px){#stick{left:auto}}
-.sr-only{position:absolute;left:-999px}:focus-visible{outline:3px solid #e8892b;outline-offset:2px}
-@media(max-width:800px){.top{grid-template-columns:1fr;padding-top:96px}.sheet{grid-row:auto;padding:16px}.time{grid-template-columns:1fr}.time li{border-top:0;border-left:4px solid #b8f06a;padding:0 0 24px 20px}.time li::before{top:4px;left:-9px}}
+.sr-only{position:absolute;left:-999px}:focus-visible{outline:3px solid #c77700;outline-offset:2px}
+@media(max-width:800px){.top{grid-template-columns:1fr;grid-template-rows:none;padding-top:92px}.sheet,.sits{grid-column:1;grid-row:auto}.sheet{padding:32px 16px 16px}}
 /* Shared design system for inner pages */
-:root{--bg:#f5faf8;--s1:#fff;--s2:#eef7f3;--s3:#e3f3ec;--border:#d6e5de;--border2:#9cc2b3;--rule:#d6e5de;--gold:#0f5c45;--gold2:#e3f3ec;--text:#10231c;--muted:#4f655d;--muted2:#2f463d}
+:root{--bg:#f3f5f9;--s1:#fff;--s2:#eaedf6;--s3:#e6eaf5;--border:#cfd6e6;--border2:#8d99b8;--rule:#cfd6e6;--gold:#27347a;--gold2:#e6eaf5;--text:#17213a;--muted:#46526e;--muted2:#2f3a57}
 #page-builder,#page-dashboard,#page-lawyer,#page-admin{padding-top:96px;background:var(--bg);min-height:100vh;font-family:Sora,sans-serif}
-.dash-header,.admin-header{background:#0f5c45;color:#fff;border-radius:24px;padding:24px;border:0}
+.dash-header,.admin-header{background:#27347a;color:#fff;border-radius:24px;padding:24px;border:0}
 .dash-header *,.admin-header *{color:#fff!important;border-color:#fff}
 .dash-welcome,.admin-title,.step-title,.gate-heading,.modal-logo{font-family:Sora,sans-serif;font-weight:700}
 .dash-section-title{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0;margin:24px 0 12px}
 .dash-stat-card,.admin-stat,.gate-box,.builder-step,.petition-item,.tbl-wrap,.modal{background:#fff;border:1px solid var(--border);border-radius:24px}
-.dash-stat-num,.admin-stat-num{color:#0f5c45;font-family:Sora,sans-serif;font-weight:700}
+.dash-stat-num,.admin-stat-num{color:#27347a;font-family:Sora,sans-serif;font-weight:700}
 .btn,.petition-btn,.modal-submit,.admin-tab{border-radius:999px;font-weight:600}
-.btn-gold,.btn-solid-gold,.modal-submit{background:#b8f06a;border-color:#b8f06a;color:#10231c}
+.btn-gold,.btn-solid-gold,.modal-submit{background:#dfe4ff;border-color:#dfe4ff;color:#17213a}
 .admin-tabs{display:flex;flex-wrap:wrap;gap:8px;border:0}
-.admin-tab{background:#fff;border:1px solid var(--border2);padding:8px 16px}.admin-tab.active{background:#10231c;color:#fff}
+.admin-tab{background:#fff;border:1px solid var(--border2);padding:8px 16px}.admin-tab.active{background:#17213a;color:#fff}
 .tbl-wrap{overflow-x:auto}.modal-input,.modal select,.builder-wrap input,.builder-wrap textarea,.builder-wrap select{border-radius:12px}
-.modal{box-shadow:12px 12px 0 #10231c}
+.modal{box-shadow:12px 12px 0 #17213a}
 @media(max-width:600px){#nav .nav-user,#nav .nav-avatar{display:none}#nav .nav-logo,#nav .nav-btn{white-space:nowrap}}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -543,7 +545,7 @@ details{padding:18px 0;border-bottom:1px solid #d6e5de}summary{font-weight:600;c
 <div id="reset-box" hidden style="position:fixed;inset:0;z-index:900;background:#fff;padding:96px 16px"><div style="max-width:360px;margin:auto"><h2>Set a new password</h2><input class="in" id="new-pass" type="password" autocomplete="new-password" placeholder="Min 8 characters"><button class="cta" onclick="resetPassword()">Save password</button></div></div>
 <div id="page-landing" class="page active">
 <header class="top w">
- <div class="intro"><h1>Legal trouble?<br>Start here.</h1><p>Say what happened. We point you to the right kind of help.</p></div>
+ <div class="intro"><h1>Know where you stand before you step into court.</h1><p>Tell us what happened, in English, हिंदी or తెలుగు. We show what kind of legal problem it is and what to do next.</p></div>
  <div class="sheet">
   <label for="story">What happened?</label>
   <textarea id="story" rows="4" maxlength="2000" placeholder="English, हिंदी or తెలుగు"></textarea>

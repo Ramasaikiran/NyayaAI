@@ -3,29 +3,27 @@
 ## Architecture
 
 ```
-nyaya-fullstack/
-├── backend/           # Node.js + Express API
-│   ├── routes/        # auth, petitions, reviews, admin, lawyers
-│   ├── middleware/    # JWT auth, role guards
-│   ├── utils/         # Supabase client, email
-│   └── server.js      # Main entry point
-├── frontend/
-│   └── index.html     # Complete single-file frontend
-└── database/
-    └── schema.sql     # Full Supabase schema
+server.js      Express entry point
+routes/        API routes
+middleware/    Auth and role guards
+utils/         Classifier, Supabase, email, Razorpay
+frontend/      Single-file web app
+schema.sql     Base schema
+migrations/    Run in order after schema.sql
+test/          npm test
+archive/       Unused Supabase-only prototype
 ```
 
 ## Setup (20 minutes)
 
 ### Step 1 - Supabase
 1. Create project at https://supabase.com
-2. Go to SQL Editor → paste contents of `database/schema.sql` → Run
+2. Go to SQL Editor → paste contents of `schema.sql`, then each file in `migrations/` in order, → Run
 3. Go to Storage → Create bucket named `lawyer-documents` → set to **Private**
 4. Go to Settings → API → copy `URL`, `anon key`, `service_role key`
 
 ### Step 2 - Backend
 ```bash
-cd backend
 cp .env.example .env
 # Fill in your Supabase keys, JWT secret, email credentials, Anthropic API key
 npm install

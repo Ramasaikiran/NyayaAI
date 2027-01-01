@@ -36,6 +36,14 @@ async function fulfil(orderId, paymentId) {
     if (e2) throw e2;
   }
 }
+// If granting fails, reopen the order so the webhook retry can finish it.
+async function fulfilSafely(orderId, paymentId) {
+  try { await fulfil(orderId, paymentId); }
+  catch (err) {
+    await supabase.from('purchases').update({ status: 'created' }).eq('razorpay_order_id', orderId).eq('razorpay_payment_id', paymentId);
+    throw err;
+  }
+}
 
 router.post('/purchase', auth, async (req, res) => {
   try {
@@ -54,7 +62,7 @@ router.post('/purchase/verify', auth, async (req, res) => {
     const { razorpay_order_id: o, razorpay_payment_id: pid, razorpay_signature: sig } = req.body;
     const secret = process.env.RAZORPAY_KEY_SECRET;
     if (!secret || !o || !pid || !same(String(sig), hmac(secret, o + '|' + pid))) return res.status(400).json({ error: 'Verification failed.' });
-    await fulfil(o, pid);
+    await fulfilSafely(o, pid);
     res.json({ message: 'Payment received.' });
   } catch (err) { console.error(err); res.status(500).json({ error: 'Could not record payment.' }); }
 });
@@ -65,7 +73,7 @@ router.webhook = async (req, res) => {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
     if (!secret || !Buffer.isBuffer(req.body) || !same(String(req.get('x-razorpay-signature')), hmac(secret, req.body))) return res.sendStatus(400);
     const ev = JSON.parse(req.body);
-    if (ev.event === 'payment.captured') await fulfil(ev.payload.payment.entity.order_id, ev.payload.payment.entity.id);
+    if (ev.event === 'payment.captured') await fulfilSafely(ev.payload.payment.entity.order_id, ev.payload.payment.entity.id);
     res.sendStatus(200);
   } catch (err) { console.error(err); res.sendStatus(500); }
 };

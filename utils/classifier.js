@@ -25,10 +25,16 @@ async function loadLexicon(supabase) {
   return cache.lex;
 }
 
+// English terms match whole words ("fir" must not match "first"). Other scripts match as substrings.
+function has(text, term) {
+  if (!/^[a-z ]+$/.test(term)) return text.includes(term);
+  return new RegExp(`(?<![a-z])${term}(?:s|d|ed|en|ing|ened|ment)?(?![a-z])`).test(text);
+}
+
 function classify(story, lex = LEX) {
   const t = String(story || '').normalize('NFC').toLowerCase().slice(0, MAX_LEN);
   const scores = Object.entries(lex)
-    .map(([k, w]) => [k, w.reduce((a, [term, wt]) => a + (t.includes(term) ? wt : 0), 0)])
+    .map(([k, w]) => [k, w.reduce((a, [term, wt]) => a + (has(t, term) ? wt : 0), 0)])
     .filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const [a, b] = scores;
   const confident = !!a && a[1] >= 3 && (!b || a[1] >= b[1] * 1.5);
@@ -36,7 +42,7 @@ function classify(story, lex = LEX) {
     category: confident ? a[0] : null,
     confident,
     options: (scores.length ? scores.slice(0, 3).map(x => x[0]) : Object.keys(LABELS)).map(k => ({ key: k, label: LABELS[k] || k })),
-    urgent: URGENT.some(u => t.includes(u))
+    urgent: URGENT.some(u => has(t, u))
   };
 }
 module.exports = { classify, loadLexicon, LABELS, LEX };

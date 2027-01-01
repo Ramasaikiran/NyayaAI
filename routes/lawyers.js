@@ -43,9 +43,8 @@ router.get('/profile', auth, requireLawyer, async (req, res) => {
     if (error || !lawyer) return res.status(404).json({ error: 'Lawyer profile not found' });
 
     // Stats
-    const [reviews, ratings, complaints] = await Promise.all([
+    const [reviews, complaints] = await Promise.all([
       supabase.from('review_requests').select('id, status, plan, amount_paid').eq('lawyer_id', lawyer.id),
-      supabase.from('ratings').select('score').eq('lawyer_id', lawyer.id),
       supabase.from('complaints').select('id, status').eq('lawyer_id', lawyer.id)
     ]);
 
@@ -60,7 +59,6 @@ router.get('/profile', auth, requireLawyer, async (req, res) => {
         completed: completed.length,
         pending: pending.length,
         earnings,
-        avg_rating: lawyer.avg_rating,
         complaint_count: complaints.data?.length || 0
       }
     });
